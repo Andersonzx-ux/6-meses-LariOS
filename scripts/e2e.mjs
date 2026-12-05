@@ -203,7 +203,6 @@ try {
   check('sem erros no console', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();
-  server.kill();
   spawn('taskkill', ['/pid', String(server.pid), '/t', '/f'], { shell: true, stdio: 'ignore' });
 }
 
