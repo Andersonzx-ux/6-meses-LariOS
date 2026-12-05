@@ -1,0 +1,66 @@
+# LariOS · Anniversary Edition
+
+> Um sistema feito de momentos, memórias e amor.
+
+Um sistema operacional fictício que roda inteiro no navegador. Estilo *retro cute*: janelas clássicas em branco, vermelho, preto e cinzas, com pixel art feita à mão.
+
+Esta é a **Etapa 01 (fundação)**: boot, área de trabalho, janelas, barra de tarefas, menu iniciar, notificações, configurações e persistência. Os seis aplicativos (Meu Lugar Favorito, Correio, Dreams.exe, Mood, Secret e Us) aparecem como atalhos "Em breve".
+
+## Executar localmente
+
+Requer Node 20 ou superior.
+
+```bash
+npm install
+npm run dev        # servidor de desenvolvimento
+npm run build      # verifica tipos e gera ./dist
+npm run preview    # serve o build de produção
+npm test           # testes unitários (Vitest)
+npm run e2e        # teste no navegador (precisa do Chrome instalado; rode `npm run build` antes)
+```
+
+Em modo de desenvolvimento, `window.larios` expõe a instância do sistema para depuração.
+
+## Publicar no GitHub Pages
+
+O `vite.config.ts` usa `base: './'` por padrão (caminhos relativos), então o build funciona em qualquer subdiretório. Para fixar o nome do repositório, defina `VITE_BASE`:
+
+```bash
+VITE_BASE=/NomeDoRepositorio/ npm run build     # PowerShell: $env:VITE_BASE='/NomeDoRepositorio/'
+```
+
+**Automático (recomendado):** envie o código para a branch `main` e, em *Settings → Pages → Source*, escolha **GitHub Actions**. O workflow `.github/workflows/deploy.yml` roda os testes, gera o build com a base correta e publica.
+
+**Manual:** gere o build e publique a pasta `dist/` (por exemplo, numa branch `gh-pages`).
+
+## Arquitetura
+
+```
+src/
+├── core/          Regras do sistema, sem conhecer o conteúdo dos apps
+│   ├── System.ts            raiz de composição e ciclo de energia
+│   ├── WindowManager.ts     estado, foco, z-index, minimizar, maximizar
+│   ├── AppManager.ts        registro, abertura e fechamento de apps
+│   ├── DesktopManager.ts    papel de parede e ícones
+│   ├── StorageManager.ts    LocalStorage validado, com área por app
+│   ├── NotificationManager.ts / AudioManager.ts / wallpapers.ts
+├── components/    Interface: Boot, Desktop, Taskbar, Window, Notifications, Icons
+├── apps/          Um diretório por aplicativo (+ planned.ts com os futuros)
+├── styles/        Tokens, base, boot, desktop, barra de tarefas, responsivo
+├── types/  utils/
+```
+
+### Como adicionar um aplicativo
+
+1. Crie `src/apps/meu-app/MeuApp.ts` exportando um `AppDefinition` com `mount(root, ctx)`. O `ctx` entrega `services` (storage, notificações, áudio, janelas, apps) e o `window` da própria janela.
+2. Para os seis apps planejados, edite a entrada em `src/apps/planned.ts`: mude `status` para `'available'` e adicione `mount`.
+3. Registre novos apps em `src/apps/index.ts`.
+
+Para guardar progresso: `ctx.services.storage.app('mood').set('chave', valor)`.
+
+## Decisões
+
+- **Sem imagens externas:** ícones e papéis de parede são pixel art gerada em SVG a partir de grades de texto (`components/Icons/sprites.ts`). Os sons são sintetizados com Web Audio.
+- **Única dependência de runtime:** `@fontsource/pixelify-sans` (fonte empacotada, sem requisição externa).
+- **Celular:** layout próprio (tela inicial com relógio e grade de 3 colunas, janelas em tela cheia, barra de tarefas com ícones).
+- **Acessibilidade:** foco visível, navegação por teclado, `prefers-reduced-motion` e opção nas Configurações.

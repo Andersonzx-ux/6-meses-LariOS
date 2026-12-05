@@ -1,0 +1,184 @@
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--white);
+  background: radial-gradient(ellipse at 50% 40%, #26262a 0%, #121212 70%);
+  cursor: progress;
+  transition: opacity 0.5s ease;
+}
+
+/* Linhas de varredura, como num monitor de tubo. */
+.boot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 3px);
+}
+
+.boot.is-leaving {
+  opacity: 0;
+}
+
+.boot__stars::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 12%;
+  width: 4px;
+  height: 4px;
+  background: var(--white);
+  box-shadow:
+    18vw 8vh 0 var(--white), 40vw -4vh 0 var(--gray-500), 62vw 14vh 0 var(--white),
+    80vw 4vh 0 var(--red), 8vw 60vh 0 var(--gray-500), 70vw 66vh 0 var(--white),
+    30vw 78vh 0 var(--red), 88vw 40vh 0 var(--gray-500);
+  animation: boot-twinkle 2.4s steps(2) infinite;
+}
+
+.boot__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.boot__logo {
+  animation: boot-bob 1.2s steps(4) infinite;
+  filter: drop-shadow(5px 5px 0 rgb(0 0 0 / 55%));
+}
+
+.boot__title {
+  margin: 8px 0 0;
+  font: 700 clamp(2.6rem, 9vw, 4.2rem) / 1 var(--font-pixel);
+  letter-spacing: 0.08em;
+  text-shadow: 4px 4px 0 var(--red);
+}
+
+.boot__edition {
+  margin: 4px 0 14px;
+  padding: 3px 12px;
+  background: var(--red);
+  font: 500 0.85rem var(--font-pixel);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.boot__bar {
+  display: flex;
+  gap: 3px;
+  width: min(380px, 78vw);
+  padding: 4px;
+  background: #000;
+  box-shadow: 0 0 0 2px var(--gray-500), 0 0 0 4px #000;
+}
+
+.boot__block {
+  flex: 1;
+  height: 18px;
+  background: #1f1f23;
+}
+
+.boot__block.is-on {
+  background: var(--red);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 30%);
+}
+
+.boot__status {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: var(--gray-300);
+  font: 400 0.95rem var(--font-pixel);
+}
+
+.boot__phrase {
+  position: absolute;
+  right: 20px;
+  bottom: 9%;
+  left: 20px;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font: 500 clamp(0.95rem, 2.6vw, 1.25rem) / 1.4 var(--font-pixel);
+  animation: boot-fade 0.8s ease 0.9s both;
+}
+
+.boot__skip {
+  position: absolute;
+  right: 0;
+  bottom: calc(2.5vh + var(--safe-bottom));
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  color: var(--gray-500);
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.boot.is-static .boot__logo,
+.boot.is-static .boot__stars::before {
+  animation: none;
+}
+
+.boot.is-static .boot__phrase {
+  animation: none;
+}
+
+@keyframes boot-bob {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes boot-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes boot-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Tela de desligamento */
+.shutdown {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #121212;
+}
+
+.shutdown__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 28px 32px;
+  background: var(--gray-200);
+  box-shadow: var(--bevel-window), var(--shadow-hard);
+  text-align: center;
+}
+
+.shutdown__title {
+  margin: 0;
+  font: 700 1.4rem var(--font-pixel);
+}
+
+.shutdown__text {
+  max-width: 28ch;
+  margin: 0 0 8px;
+}

@@ -1,0 +1,80 @@
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.about__hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.about__logo {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  background: var(--gray-100);
+  box-shadow: var(--bevel-sunken);
+}
+
+.about__logo .pixel-icon {
+  filter: drop-shadow(2px 2px 0 rgb(0 0 0 / 18%));
+}
+
+.about__name {
+  margin: 0;
+  font: 700 2rem/1 var(--font-pixel);
+  letter-spacing: 0.02em;
+}
+
+.about__edition {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 2px 8px;
+  color: var(--white);
+  background: var(--red);
+  font: 500 0.8rem var(--font-pixel);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.about__phrase {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--gray-100);
+  border-left: 4px solid var(--red);
+  font-style: italic;
+}
+
+.about__info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.about__info dt {
+  color: var(--gray-700);
+  font-weight: 700;
+}
+
+.about__info dd {
+  margin: 0;
+}
+
+.about__note {
+  margin: 0;
+  color: var(--gray-700);
+  font-size: 0.85rem;
+}
+
+.about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}

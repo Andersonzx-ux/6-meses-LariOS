@@ -1,0 +1,226 @@
+/* Telas sensíveis ao toque (tablets incluídos): alvos maiores. */
+@media (pointer: coarse) {
+  .win-btn {
+    width: 34px;
+    height: 28px;
+  }
+
+  .window__titlebar {
+    height: 36px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn--small {
+    min-height: 36px;
+  }
+
+  .menu-item {
+    min-height: 52px;
+  }
+
+  .task,
+  .tray,
+  .tray__button {
+    min-height: 44px;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Celular: experiência própria, parecida com uma tela inicial.
+   --------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  :root {
+    --taskbar-h: 60px;
+  }
+
+  .desktop {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-widget {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 14px;
+    margin: 14px 14px 4px;
+    padding: 12px 16px;
+    background: var(--gray-200);
+    box-shadow: var(--bevel-window), var(--shadow-hard-soft);
+  }
+
+  .home-widget__heart {
+    display: grid;
+    padding: 6px;
+    background: var(--white);
+    box-shadow: var(--bevel-sunken);
+  }
+
+  .home-widget__time {
+    display: block;
+    font: 700 2rem / 1 var(--font-pixel);
+  }
+
+  .home-widget__date {
+    margin: 4px 0 0;
+    color: var(--gray-700);
+    font-size: 0.85rem;
+  }
+
+  .home-widget__date::first-letter {
+    text-transform: uppercase;
+  }
+
+  .desktop__icons {
+    position: static;
+    display: grid;
+    flex: 1;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: 132px;
+    gap: 6px;
+    padding: 10px 14px;
+    overflow-y: auto;
+  }
+
+  .desk-icon {
+    gap: 8px;
+    padding: 8px 2px;
+  }
+
+  .desk-icon__art {
+    width: 72px;
+    height: 72px;
+    padding: 4px;
+    background: rgb(255 255 255 / 55%);
+    border-radius: 4px;
+    box-shadow: var(--bevel-raised);
+  }
+
+  .desktop[data-tone='dark'] .desk-icon__art {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  .desk-icon__art .pixel-icon {
+    width: 64px;
+    height: 64px;
+  }
+
+  .desk-icon__label {
+    font-size: 0.82rem;
+  }
+
+  .desktop__watermark {
+    display: none;
+  }
+
+  /* Janelas ocupam a tela inteira, sobre a barra de tarefas. */
+  .window {
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0;
+    box-shadow: none;
+    animation: sheet-up 0.22s ease-out;
+  }
+
+  .window.is-active {
+    box-shadow: none;
+  }
+
+  .window__titlebar {
+    height: 46px;
+    cursor: default;
+  }
+
+  .window__title {
+    font-size: 1.1rem;
+  }
+
+  .win-btn {
+    width: 42px;
+    height: 36px;
+  }
+
+  .win-btn--maximize {
+    display: none;
+  }
+
+  /* Barra de tarefas */
+  .taskbar {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .start-button {
+    height: 46px;
+  }
+
+  .task {
+    flex: none;
+    justify-content: center;
+    width: 48px;
+    height: 46px;
+    padding: 0 0 4px;
+  }
+
+  .task__icon .pixel-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .task__label {
+    display: none;
+  }
+
+  .tray {
+    height: 46px;
+  }
+
+  .tray__date {
+    display: none;
+  }
+
+  /* Menu e painéis ocupam a largura toda, como uma folha. */
+  .start-menu,
+  .notif-center {
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-height: 78dvh;
+  }
+
+  .toasts {
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .start-button__label {
+    display: none;
+  }
+
+  .start-button {
+    padding-right: 6px;
+  }
+}
+
+@media (max-height: 460px) and (max-width: 900px) {
+  .home-widget {
+    display: none;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

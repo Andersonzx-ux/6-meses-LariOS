@@ -1,0 +1,18 @@
+import type { AppManager } from '../core/AppManager';
+import type { AppDefinition } from '../types';
+import { aboutApp } from './about/AboutApp';
+import { PLANNED_APPS } from './planned';
+import { settingsApp } from './settings/SettingsApp';
+import { windowLabApp } from './window-lab/WindowLabApp';
+
+/** Ordem importa: define a ordem dos ícones e do menu. */
+export const BUILT_IN_APPS: readonly AppDefinition[] = [
+  ...PLANNED_APPS,
+  aboutApp,
+  windowLabApp,
+  settingsApp,
+];
+
+export function registerBuiltInApps(apps: AppManager): void {
+  for (const app of BUILT_IN_APPS) apps.register(app);
+}

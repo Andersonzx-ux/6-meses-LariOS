@@ -1,0 +1,41 @@
+:root {
+  /* Paleta: branco, vermelho, preto e cinzas. */
+  --white: #ffffff;
+  --gray-50: #f8f8f8;
+  --gray-100: #efefef;
+  --gray-200: #dcdcdc;
+  --gray-300: #c2c2c2;
+  --gray-500: #8a8a8a;
+  --gray-700: #4a4a4a;
+  --black: #1b1b1b;
+  --red: #d4202e;
+  --red-bright: #e8525d;
+  --red-dark: #8f1420;
+
+  --font-ui: 'Segoe UI', Tahoma, 'Trebuchet MS', system-ui, sans-serif;
+  --font-pixel: 'Pixelify Sans', 'Courier New', ui-monospace, monospace;
+
+  --taskbar-h: 48px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Bordas 3D clássicas, em tons suaves. */
+  --bevel-raised:
+    inset -1px -1px 0 var(--gray-700), inset 1px 1px 0 var(--white),
+    inset -2px -2px 0 var(--gray-500), inset 2px 2px 0 var(--gray-100);
+  --bevel-sunken:
+    inset 1px 1px 0 var(--gray-500), inset -1px -1px 0 var(--white),
+    inset 2px 2px 0 var(--gray-700), inset -2px -2px 0 var(--gray-200);
+  --bevel-red:
+    inset -1px -1px 0 var(--black), inset 1px 1px 0 #f08991,
+    inset -2px -2px 0 var(--red-dark), inset 2px 2px 0 var(--red-bright);
+  --bevel-window:
+    inset -1px -1px 0 var(--black), inset 1px 1px 0 var(--white),
+    inset -2px -2px 0 var(--gray-500), inset 2px 2px 0 var(--gray-100);
+
+  /* Sombra "dura", como um recorte de papel. */
+  --shadow-hard: 6px 6px 0 rgb(27 27 27 / 24%);
+  --shadow-hard-soft: 3px 3px 0 rgb(27 27 27 / 18%);
+
+  --stripes-red: repeating-linear-gradient(180deg, #d4202e 0 2px, #c01c29 2px 4px);
+  --stripes-gray: repeating-linear-gradient(180deg, #6c6c6c 0 2px, #626262 2px 4px);
+}

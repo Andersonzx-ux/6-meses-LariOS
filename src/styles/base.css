@@ -1,0 +1,120 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: var(--black);
+  background: #121212;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  height: 100%;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--white);
+}
+
+.pixel-icon {
+  display: block;
+  image-rendering: pixelated;
+}
+
+* {
+  scrollbar-color: var(--gray-500) var(--gray-200);
+  scrollbar-width: thin;
+}
+
+/* Botões retrô, reutilizados pelos aplicativos. */
+.btn {
+  min-height: 34px;
+  padding: 6px 16px;
+  color: var(--black);
+  background: var(--gray-200);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: var(--bevel-raised);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--gray-100);
+}
+
+.btn:active {
+  box-shadow: var(--bevel-sunken);
+  transform: translate(1px, 1px);
+}
+
+.btn--primary {
+  color: var(--white);
+  background: var(--red);
+  box-shadow: var(--bevel-red);
+}
+
+.btn--primary:hover {
+  background: var(--red-bright);
+}
+
+.btn--small {
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+}
+
+.app-error {
+  margin: 0;
+  padding: 18px;
+}
+
+/* Movimento reduzido: pedido do sistema ou escolha nas Configurações. */
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

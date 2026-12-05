@@ -1,0 +1,47 @@
+.lab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 14px;
+}
+
+.lab__intro {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.lab__list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  background: var(--white);
+  box-shadow: var(--bevel-sunken);
+}
+
+.lab__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px dotted var(--gray-300);
+  font-size: 0.85rem;
+}
+
+.lab__item.is-self {
+  background: var(--gray-100);
+  font-weight: 700;
+}
+
+.lab__state {
+  color: var(--gray-700);
+  white-space: nowrap;
+}
+
+.lab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
