@@ -7,6 +7,7 @@ import { entreAguasApp } from './entre-aguas/EntreAguasApp';
 import { moodApp } from './mood/MoodApp';
 import { meuLugarFavoritoApp } from './meu-lugar-favorito/MeuLugarFavoritoApp';
 import { PLANNED_APPS } from './planned';
+import { secretApp } from './secret/SecretApp';
 import { settingsApp } from './settings/SettingsApp';
 import { windowLabApp } from './window-lab/WindowLabApp';
 
@@ -16,6 +17,7 @@ export const BUILT_IN_APPS: readonly AppDefinition[] = [
   correioApp,
   dreamsApp,
   moodApp,
+  secretApp,
   ...PLANNED_APPS,
   entreAguasApp,
   aboutApp,

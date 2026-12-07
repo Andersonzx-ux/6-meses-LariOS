@@ -86,3 +86,7 @@ Código em src/apps/dreams/. Os sonhos de exemplo ficam em `src/apps/dreams/data
 ## App 04: Mood
 
 Código em src/apps/mood/. Todas as mensagens ficam em `src/apps/mood/data.ts`: `FEELINGS` (sentimentos, com `face` e `animation` escolhidos entre os desenhos de `art.ts`), `COMFORT_MESSAGES` ("Preciso de mais carinho.") e `SURPRISE_MESSAGES` ("Uma surpresinha?"). **Privacidade:** o Mood não usa o armazenamento do navegador, não cria histórico, não manda notificações e não envia nada a servidor; o sentimento escolhido só existe enquanto a janela está aberta (há um teste automático que garante isso).
+
+## App 05: Secret
+
+Código em src/apps/secret/. Os segredos, o texto final e as mensagens dos escondidinhos ficam em `src/apps/secret/data.ts`. Os espaços reservados (`personal` nos segredos 01 e 02, e a surpresa do segredo 04, com foto em public/secret/) esperam conteúdo real; mude `PROVISIONAL` para `false` quando estiverem prontos. Não mude os `id` depois de publicar: o progresso de descoberta fica no navegador (`larios:app:secret:descobertos`).

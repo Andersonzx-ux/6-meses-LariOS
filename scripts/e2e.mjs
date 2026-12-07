@@ -109,9 +109,9 @@ try {
   check('menu iniciar abre', await page.locator('.start-menu').isVisible());
   check('menu lista os aplicativos + sistema', (await page.locator('.menu-item').count()) === 11);
   await page.screenshot({ path: `${OUT}05-start-menu.png` });
-  await page.click('.menu-item[data-app-id="secret"]');
+  await page.click('.menu-item[data-app-id="us"]');
   check('menu fecha ao escolher', !(await page.locator('.start-menu').isVisible()));
-  check('app planejado só avisa', (await page.locator('.window[data-app="secret"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
+  check('app planejado só avisa', (await page.locator('.window[data-app="us"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
   await page.click('.start-button');
   await page.keyboard.press('Escape');
   check('Esc fecha o menu', !(await page.locator('.start-menu').isVisible()));
@@ -274,8 +274,8 @@ try {
   // O resto do sistema continua intacto.
   await app.click('.start-button');
   check('Meu Lugar Favorito: aparece no menu iniciar sem "Em breve"', (await app.locator('.menu-item[data-app-id="meu-lugar-favorito"] .menu-item__tag').count()) === 0);
-  await app.click('.menu-item[data-app-id="secret"]');
-  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="secret"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
+  await app.click('.menu-item[data-app-id="us"]');
+  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="us"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
   await app.dblclick('.desk-icon[data-app-id="settings"]');
   check('Configurações continua abrindo', await app.locator('.window[data-app="settings"]').isVisible());
   await mlfCtx.close();
@@ -720,6 +720,162 @@ try {
   check('Mood (celular): "Preciso de mais carinho." funciona ao toque', (await mp.locator('.mood-note').isVisible()) && (await mp.textContent('.mood-note__text')).length > 10);
   await mp.screenshot({ path: `${OUT}79-mood-celular-carinho.png` });
   await moodPhone.close();
+  /* ---------------------------------- Secret ---------------------------------- */
+  const secCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const sec = await secCtx.newPage();
+  watch(sec);
+  await sec.goto(APP_URL);
+  await waitBoot(sec);
+  await sec.waitForTimeout(400);
+  const secWin = '.window[data-app="secret"]';
+  await sec.dblclick('.desk-icon[data-app-id="secret"]');
+  await sec.waitForSelector(`${secWin} .sec-home`, { state: 'visible' });
+  await sec.waitForTimeout(1200);
+  check('Secret: o ícone abre a janela com o título certo', (await sec.textContent(`${secWin} .window__title`)) === 'Secret');
+  check('Secret: botão na barra de tarefas', (await sec.locator('.task', { hasText: 'Secret' }).count()) === 1);
+  check('Secret: introdução com os textos combinados e subtítulo', (await sec.textContent('.sec-intro')).includes('Shhhh... 🤫') && (await sec.textContent('.sec-intro')).includes('Pode explorar sem pressa.') && (await sec.textContent('.sec-subtitle')) === 'Nem tudo está à vista.');
+  check('Secret: o baú, sete objetos e três escondidinhos', (await sec.locator('.sec-chest svg').count()) === 1 && (await sec.locator('.sec-obj').count()) === 7 && (await sec.locator('.sec-hidden').count()) === 3);
+  await sec.screenshot({ path: `${OUT}80-secret-bau.png` });
+  const secLayout = await sec.evaluate(() => {
+    const stage = document.querySelector('.sec-stage').getBoundingClientRect();
+    const rects = [...document.querySelectorAll('.sec-obj .sec-obj__art')].map((n) => n.getBoundingClientRect());
+    const chest = document.querySelector('.sec-chest').getBoundingClientRect();
+    let overlap = 0;
+    const hit = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    for (let i = 0; i < rects.length; i++) { overlap += hit(rects[i], chest); for (let j = i + 1; j < rects.length; j++) overlap += hit(rects[i], rects[j]); }
+    const buttons = [...document.querySelectorAll('.sec-obj')].map((n) => n.getBoundingClientRect());
+    return { inside: rects.every((r) => r.left >= stage.left && r.right <= stage.right && r.top >= stage.top && r.bottom <= stage.bottom), overlap, minTarget: Math.min(...buttons.map((r) => Math.min(r.width, r.height))) };
+  });
+  check('Secret: objetos dentro da área, sem se sobrepor entre si nem ao baú, e com alvo de 44px', secLayout.inside && secLayout.overlap === 0 && secLayout.minTarget >= 44, JSON.stringify(secLayout));
+
+  await sec.hover('.sec-obj[data-secret-id="promessa"]');
+  await sec.waitForTimeout(250);
+  check('Secret: ao passar o mouse o objeto reage e mostra o nome', (await sec.evaluate(() => Number(getComputedStyle(document.querySelector('.sec-obj[data-secret-id="promessa"] .sec-obj__label')).opacity))) > 0.9);
+  await sec.screenshot({ path: `${OUT}81-secret-hover.png` });
+
+  await sec.click('.sec-obj[data-secret-id="promessa"]');
+  await sec.waitForSelector('.sec-hero.is-picking', { state: 'attached', timeout: 2000 });
+  await sec.waitForTimeout(200);
+  await sec.screenshot({ path: `${OUT}82-secret-abrindo.png` });
+  await sec.waitForSelector('.sec-paper.is-unfolding', { state: 'attached', timeout: 2000 });
+  await sec.waitForTimeout(500);
+  await sec.screenshot({ path: `${OUT}83-secret-revelando.png` });
+  await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 8000 });
+  await sec.waitForTimeout(300);
+  await sec.screenshot({ path: `${OUT}84-secret-promessa.png` });
+  check('Secret: o segredo abre com título e mensagem, e a faixa de descoberta', (await sec.textContent('.sec-reveal__title')) === 'Uma promessa' && (await sec.textContent('.sec-lines')).includes('Prometo continuar cuidando da nossa história.') && (await sec.textContent('.sec-badge')).includes('Segredo descoberto!'));
+  check('Secret: as três opções finais existem', (await sec.textContent('.sec-back')) === 'Voltar ao baú' && (await sec.textContent('.sec-another')) === 'Descobrir outra coisinha' && (await sec.textContent('.sec-desktop')) === 'Voltar ao desktop');
+  await sec.click('.sec-back');
+  await sec.waitForSelector('.sec-home');
+  check('Secret: o segredo aparece como descoberto e o foco volta a ele', (await sec.locator('.sec-obj[data-secret-id="promessa"].is-found .sec-obj__badge').count()) === 1 && (await sec.evaluate(() => document.activeElement?.dataset?.secretId)) === 'promessa' && (await sec.textContent('.sec-progress span')) === '1 de 6 segredos descobertos');
+
+  await sec.click('.sec-obj[data-secret-id="promessa"]');
+  await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 8000 });
+  check('Secret: um segredo descoberto abre de novo, sem a faixa', (await sec.locator('.sec-badge').count()) === 0);
+  await sec.keyboard.press('Escape');
+  await sec.waitForSelector('.sec-home');
+
+  await sec.click('.sec-hidden--heart');
+  check('Secret: coração escondido revela a mensagem', (await sec.textContent('.sec-whisper')) === 'Você encontrou um carinho que estava escondidinho. ❤️');
+  await sec.click('.sec-hidden--star');
+  check('Secret: estrela escondida revela a mensagem', (await sec.textContent('.sec-whisper')).includes('potinho'));
+  await sec.click('.sec-hidden--key', { force: true });
+  check('Secret: chave escondida revela uma mensagem surpresa', (await sec.textContent('.sec-whisper')).includes('chavinha'));
+  check('Secret: contagem de escondidinhos', (await sec.textContent('.sec-hiddencount')) === '3 escondidinhos encontrados');
+  await sec.screenshot({ path: `${OUT}85-secret-escondidos.png` });
+
+  await sec.click('.sec-obj[data-secret-id="surpresa"]');
+  await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 8000 });
+  check('Secret: a surpresa mostra o espaço reservado para o conteúdo', (await sec.textContent('.sec-slot__title')) === 'Aqui entra a surpresa');
+  await sec.screenshot({ path: `${OUT}86-secret-surpresa.png` });
+  await sec.click('.sec-another');
+  await sec.waitForSelector('.sec-reveal .sec-badge');
+  check('Secret: "Descobrir outra coisinha" leva a um segredo ainda fechado', (await sec.locator('.sec-badge').count()) === 1 && (await sec.textContent('.sec-reveal__title')) !== 'Uma surpresa');
+  await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 8000 });
+  await sec.click('.sec-back');
+  await sec.waitForSelector('.sec-home');
+
+  await sec.click('.sec-obj[data-secret-id="mais-uma"]');
+  await sec.waitForSelector('.sec-paper.is-unfolding', { state: 'attached', timeout: 2000 });
+  await sec.waitForTimeout(1200);
+  const mid = await sec.evaluate(() => [...document.querySelectorAll('.sec-lines p')].map((p) => Number(getComputedStyle(p).opacity)));
+  check('Secret: a mensagem final aparece aos poucos', mid[0] > 0.5 && mid[mid.length - 1] < 0.2, JSON.stringify(mid));
+  await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 10000 });
+  await sec.waitForTimeout(300);
+  await sec.screenshot({ path: `${OUT}87-secret-ultimo.png` });
+  check('Secret: o último segredo tem o texto combinado, sem depender dos outros', (await sec.textContent('.sec-reveal__title')) === 'Tem mais uma coisinha...' && (await sec.textContent('.sec-lines')).includes('O carinho que sinto por você.'));
+  await sec.click('.sec-back');
+  await sec.waitForSelector('.sec-home');
+  const foundBefore = await sec.locator('.sec-obj.is-found').count();
+
+  await sec.reload();
+  await waitBoot(sec);
+  await sec.waitForTimeout(400);
+  await sec.dblclick('.desk-icon[data-app-id="secret"]');
+  await sec.waitForSelector(`${secWin} .sec-home`, { state: 'visible' });
+  check('Secret: o progresso é preservado depois de recarregar', foundBefore >= 3 && (await sec.locator('.sec-obj.is-found').count()) === foundBefore && (await sec.locator('.sec-hidden.is-found').count()) === 3, String(foundBefore));
+  for (const id of ['admiro', 'memoria', 'so-porque-sim', 'futuro']) {
+    await sec.click(`.sec-obj[data-secret-id="${id}"]`);
+    await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 10000 });
+    check(`Secret: o segredo "${id}" abre e mostra o próprio texto`, (await sec.locator('.sec-lines p').count()) >= 3);
+    if (id === 'admiro') await sec.screenshot({ path: `${OUT}88-secret-admiro.png` });
+    await sec.click('.sec-back');
+    await sec.waitForSelector('.sec-home');
+  }
+  check('Secret: depois de abrir todos, 6 de 6', (await sec.textContent('.sec-progress span')) === '6 de 6 segredos descobertos' && (await sec.locator('.sec-obj.is-calling').count()) === 0);
+  await sec.click('.sec-obj[data-secret-id="admiro"]');
+  await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 8000 });
+  await sec.click('.sec-desktop');
+  await sec.waitForTimeout(400);
+  check('Secret: "Voltar ao desktop" fecha a janela', (await sec.locator(secWin).count()) === 0 && (await sec.locator('.desktop').isVisible()));
+  await secCtx.close();
+
+  const secPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const sp = await secPhone.newPage();
+  watch(sp);
+  await sp.goto(APP_URL);
+  await waitBoot(sp);
+  await sp.waitForTimeout(400);
+  await sp.tap('.desk-icon[data-app-id="secret"]');
+  await sp.waitForSelector('.sec-home', { state: 'visible' });
+  await sp.waitForTimeout(1300);
+  const phoneStage = await sp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    const stage = document.querySelector('.sec-stage').getBoundingClientRect();
+    const arts = [...document.querySelectorAll('.sec-obj .sec-obj__art')].map((n) => n.getBoundingClientRect());
+    const chest = document.querySelector('.sec-chest').getBoundingClientRect();
+    const hit = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    let overlap = 0;
+    for (let i = 0; i < arts.length; i++) { overlap += hit(arts[i], chest); for (let j = i + 1; j < arts.length; j++) overlap += hit(arts[i], arts[j]); }
+    const buttons = [...document.querySelectorAll('.sec-obj')].map((n) => n.getBoundingClientRect());
+    return {
+      overflowX: c.scrollWidth > c.clientWidth + 1,
+      page: document.documentElement.scrollWidth > innerWidth,
+      portrait: stage.height > stage.width,
+      inside: arts.every((r) => r.left >= stage.left && r.right <= stage.right && r.top >= stage.top && r.bottom <= stage.bottom) && chest.left >= stage.left && chest.right <= stage.right,
+      overlap,
+      minTarget: Math.min(...buttons.map((r) => Math.min(r.width, r.height))),
+    };
+  });
+  check('Secret (celular): baú em retrato, sem rolagem horizontal', phoneStage.portrait && !phoneStage.overflowX && !phoneStage.page, JSON.stringify(phoneStage));
+  check('Secret (celular): objetos dentro da tela, sem sobreposição e fáceis de tocar', phoneStage.inside && phoneStage.overlap === 0 && phoneStage.minTarget >= 44, JSON.stringify(phoneStage));
+  await sp.screenshot({ path: `${OUT}89-secret-celular-bau.png` });
+  await sp.tap('.sec-obj[data-secret-id="so-porque-sim"]');
+  await sp.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 10000 });
+  await sp.waitForTimeout(300);
+  const phoneReveal = await sp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    const paper = document.querySelector('.sec-paper').getBoundingClientRect();
+    const back = document.querySelector('.sec-back').getBoundingClientRect();
+    return { overflowX: c.scrollWidth > c.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, inside: paper.left >= 0 && paper.right <= innerWidth, backH: back.height };
+  });
+  check('Secret (celular): a descoberta cabe na tela, sem rolagem horizontal e com botões de 44px', !phoneReveal.overflowX && !phoneReveal.page && phoneReveal.inside && phoneReveal.backH >= 44, JSON.stringify(phoneReveal));
+  await sp.screenshot({ path: `${OUT}90-secret-celular-segredo.png` });
+  await sp.tap('.sec-back');
+  await sp.waitForSelector('.sec-home');
+  await sp.tap('.sec-hidden--heart');
+  check('Secret (celular): escondidinho funciona ao toque', (await sp.textContent('.sec-whisper')).includes('escondidinho'));
+  await secPhone.close();
   /* ------------------------------ Entre Águas ------------------------------ */
   const eaCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await eaCtx.addInitScript(() => {

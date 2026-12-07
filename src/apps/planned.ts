@@ -7,15 +7,6 @@ import type { AppDefinition } from '../types';
  */
 export const PLANNED_APPS: readonly AppDefinition[] = [
   {
-    id: 'secret',
-    title: 'Secret',
-    description: 'Nem tudo está à vista.',
-    icon: 'lock',
-    status: 'planned',
-    desktop: true,
-    menu: 'apps',
-  },
-  {
     id: 'us',
     title: 'Us',
     description: 'A nossa história.',
