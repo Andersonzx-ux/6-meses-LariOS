@@ -7,15 +7,6 @@ import type { AppDefinition } from '../types';
  */
 export const PLANNED_APPS: readonly AppDefinition[] = [
   {
-    id: 'correio',
-    title: 'Correio',
-    description: 'Mensagens guardadas com carinho.',
-    icon: 'mail',
-    status: 'planned',
-    desktop: true,
-    menu: 'apps',
-  },
-  {
     id: 'dreams',
     title: 'Dreams.exe',
     description: 'Sonhos para viver juntos.',

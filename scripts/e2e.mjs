@@ -109,9 +109,9 @@ try {
   check('menu iniciar abre', await page.locator('.start-menu').isVisible());
   check('menu lista os aplicativos + sistema', (await page.locator('.menu-item').count()) === 11);
   await page.screenshot({ path: `${OUT}05-start-menu.png` });
-  await page.click('.menu-item[data-app-id="correio"]');
+  await page.click('.menu-item[data-app-id="dreams"]');
   check('menu fecha ao escolher', !(await page.locator('.start-menu').isVisible()));
-  check('app planejado só avisa', (await page.locator('.window[data-app="correio"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
+  check('app planejado só avisa', (await page.locator('.window[data-app="dreams"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
   await page.click('.start-button');
   await page.keyboard.press('Escape');
   check('Esc fecha o menu', !(await page.locator('.start-menu').isVisible()));
@@ -274,8 +274,8 @@ try {
   // O resto do sistema continua intacto.
   await app.click('.start-button');
   check('Meu Lugar Favorito: aparece no menu iniciar sem "Em breve"', (await app.locator('.menu-item[data-app-id="meu-lugar-favorito"] .menu-item__tag').count()) === 0);
-  await app.click('.menu-item[data-app-id="correio"]');
-  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="correio"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
+  await app.click('.menu-item[data-app-id="dreams"]');
+  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="dreams"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
   await app.dblclick('.desk-icon[data-app-id="settings"]');
   check('Configurações continua abrindo', await app.locator('.window[data-app="settings"]').isVisible());
   await mlfCtx.close();
@@ -313,6 +313,120 @@ try {
   await pm.screenshot({ path: `${OUT}25-mlf-phone-guardada.png` });
   check('Meu Lugar Favorito (celular): guardar funciona ao toque', (await pm.textContent('.mlf-shelf__count')) === '1 lembrança guardada');
   await mlfPhone.close();
+  /* --------------------------------- Correio --------------------------------- */
+  const corCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const cor = await corCtx.newPage();
+  watch(cor);
+  await cor.goto(APP_URL);
+  await waitBoot(cor);
+  await cor.waitForTimeout(400);
+  const corWin = '.window[data-app="correio"]';
+  await cor.dblclick('.desk-icon[data-app-id="correio"]');
+  await cor.waitForSelector(`${corWin} .cor-box`, { state: 'visible' });
+  check('Correio: o ícone abre a janela com o título certo', (await cor.textContent(`${corWin} .window__title`)) === 'Correio');
+  check('Correio: botão na barra de tarefas', (await cor.locator('.task', { hasText: 'Correio' }).count()) === 1);
+  check('Correio: apresentação e subtítulo', (await cor.textContent('.cor-box')).includes('Oi, meu amor.') && (await cor.textContent('.cor-subtitle')) === 'Mensagens guardadas com carinho.');
+  check('Correio: seis envelopes, todos novos e sem mostrar o texto das cartas', (await cor.locator('.cor-card.is-new').count()) === 6 && !(await cor.textContent('.cor-box')).includes('abraço que faz o resto do mundo'));
+  check('Correio: cada envelope tem seu desenho', (await cor.locator('.cor-card svg').count()) === 6);
+  await cor.waitForTimeout(600);
+  await cor.screenshot({ path: `${OUT}40-correio-caixa.png` });
+
+  await cor.click('.cor-card[data-letter-id="saudade"]');
+  await cor.waitForSelector('.cor-stage.is-picked', { state: 'attached', timeout: 2000 });
+  await cor.waitForTimeout(150);
+  await cor.screenshot({ path: `${OUT}41-correio-destaque.png` });
+  await cor.waitForSelector('.cor-paper.is-unfolding', { state: 'attached', timeout: 3000 });
+  await cor.waitForTimeout(350);
+  await cor.screenshot({ path: `${OUT}42-correio-abrindo.png` });
+  await cor.waitForSelector('.cor-paper:not(.is-unfolding):not(.is-folded)', { timeout: 4000 });
+  await cor.waitForTimeout(300);
+  await cor.screenshot({ path: `${OUT}43-correio-carta.png` });
+  check('Correio: a carta abre com título e texto', (await cor.textContent('.cor-letter__title')) === 'Para quando sentir saudade' && (await cor.textContent('.cor-letter__body')).includes('abraço que faz o resto do mundo'));
+  check('Correio: assinatura no final da carta', (await cor.textContent('.cor-signature__closing')) === 'Com saudade e carinho,');
+  check('Correio: botões de ação visíveis após abrir', await cor.locator('.cor-fav').isVisible() && await cor.locator('.cor-close').isVisible());
+
+  await cor.click('.cor-fav');
+  await cor.waitForSelector('.cor-bubble.is-shown', { state: 'visible', timeout: 3000 });
+  await cor.waitForTimeout(450);
+  check('Correio: "Guardar no coração" mostra a mensagem especial', (await cor.textContent('.cor-bubble')) === 'Essa cartinha agora tem um lugar especial.');
+  await cor.screenshot({ path: `${OUT}44-correio-favorita.png` });
+
+  await cor.click('.cor-close');
+  await cor.waitForSelector('.cor-box');
+  check('Correio: fechar volta para a caixa', (await cor.locator('.cor-card').count()) === 6);
+  check('Correio: a carta aberta fica marcada como lida e favorita', (await cor.locator('.cor-card[data-letter-id="saudade"].is-read.is-favorite').count()) === 1 && (await cor.textContent('.cor-progress')) === '1 de 6 cartas lidas');
+  check('Correio: o foco volta para o envelope', (await cor.evaluate(() => document.activeElement?.dataset?.letterId)) === 'saudade');
+
+  await cor.click('.cor-tab[data-filter="favorites"]');
+  check('Correio: filtro de favoritas mostra só a guardada', (await cor.locator('.cor-card').count()) === 1);
+  await cor.click('.cor-tab[data-filter="all"]');
+
+  await cor.click('.cor-card[data-letter-id="saudade"]');
+  await cor.waitForSelector('.cor-paper:not(.is-unfolding):not(.is-folded)', { timeout: 4000 });
+  await cor.keyboard.press('Escape');
+  await cor.waitForSelector('.cor-box');
+  check('Correio: Esc fecha a carta e a janela continua aberta', (await cor.locator(corWin).count()) === 1 && (await cor.locator('.cor-card').count()) === 6);
+
+  await cor.reload();
+  await waitBoot(cor);
+  await cor.waitForTimeout(400);
+  await cor.dblclick('.desk-icon[data-app-id="correio"]');
+  await cor.waitForSelector(`${corWin} .cor-box`, { state: 'visible' });
+  check('Correio: lida e favorita continuam depois de recarregar', (await cor.locator('.cor-card[data-letter-id="saudade"].is-read.is-favorite').count()) === 1);
+
+  const letterIds = ['saudade', 'dia-ruim', 'amada', 'sorrir', 'sem-motivo', 'futuro'];
+  for (const id of letterIds) {
+    await cor.click(`.cor-card[data-letter-id="${id}"]`);
+    await cor.waitForSelector('.cor-paper:not(.is-unfolding):not(.is-folded)', { timeout: 4000 });
+    const title = await cor.textContent('.cor-letter__title');
+    const paragraphs = await cor.locator('.cor-letter__body p').count();
+    check(`Correio: a carta "${id}" abre e fecha`, title.length > 5 && paragraphs >= 3);
+    await cor.click('.cor-close');
+    await cor.waitForSelector('.cor-box');
+  }
+  check('Correio: depois de abrir todas, 6 de 6 lidas', (await cor.textContent('.cor-progress')) === '6 de 6 cartas lidas');
+  await cor.waitForTimeout(500);
+  await cor.screenshot({ path: `${OUT}45-correio-todas-lidas.png` });
+  await corCtx.close();
+
+  const corPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const cp = await corPhone.newPage();
+  watch(cp);
+  await cp.goto(APP_URL);
+  await waitBoot(cp);
+  await cp.waitForTimeout(400);
+  await cp.tap('.desk-icon[data-app-id="correio"]');
+  await cp.waitForSelector('.cor-box', { state: 'visible' });
+  await cp.waitForTimeout(600);
+  const boxLayout = await cp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    return {
+      overflowX: c.scrollWidth > c.clientWidth + 1,
+      page: document.documentElement.scrollWidth > innerWidth,
+      cols: getComputedStyle(document.querySelector('.cor-grid')).gridTemplateColumns.split(' ').length,
+      cardH: Math.min(...[...document.querySelectorAll('.cor-card')].map((b) => b.getBoundingClientRect().height)),
+      tabH: Math.min(...[...document.querySelectorAll('.cor-tab')].map((b) => b.getBoundingClientRect().height)),
+    };
+  });
+  check('Correio (celular): uma coluna e sem rolagem horizontal', boxLayout.cols === 1 && !boxLayout.overflowX && !boxLayout.page, JSON.stringify(boxLayout));
+  check('Correio (celular): envelopes e filtros fáceis de tocar', boxLayout.cardH >= 64 && boxLayout.tabH >= 36, JSON.stringify(boxLayout));
+  await cp.screenshot({ path: `${OUT}46-correio-celular-caixa.png` });
+  await cp.tap('.cor-card[data-letter-id="dia-ruim"]');
+  await cp.waitForSelector('.cor-paper:not(.is-unfolding):not(.is-folded)', { timeout: 4000 });
+  await cp.waitForTimeout(400);
+  const letterLayout = await cp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    const p = document.querySelector('.cor-paper').getBoundingClientRect();
+    const f = document.querySelector('.cor-fav').getBoundingClientRect();
+    return { overflowX: c.scrollWidth > c.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, left: p.left, right: p.right, favH: f.height, inside: p.left >= 0 && p.right <= innerWidth };
+  });
+  check('Correio (celular): a carta cabe na tela, sem rolagem horizontal', letterLayout.inside && !letterLayout.overflowX && !letterLayout.page, JSON.stringify(letterLayout));
+  check('Correio (celular): botões da carta com área de toque adequada', letterLayout.favH >= 44, JSON.stringify(letterLayout));
+  await cp.screenshot({ path: `${OUT}47-correio-celular-carta.png` });
+  await cp.tap('.cor-fav');
+  await cp.waitForSelector('.cor-bubble.is-shown', { state: 'visible', timeout: 3000 });
+  check('Correio (celular): guardar no coração funciona ao toque', (await cp.locator('.cor-fav.is-on').count()) === 1);
+  await corPhone.close();
   /* ------------------------------ Entre Águas ------------------------------ */
   const eaCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await eaCtx.addInitScript(() => {

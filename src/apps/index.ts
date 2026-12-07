@@ -1,6 +1,7 @@
 import type { AppManager } from '../core/AppManager';
 import type { AppDefinition } from '../types';
 import { aboutApp } from './about/AboutApp';
+import { correioApp } from './correio/CorreioApp';
 import { entreAguasApp } from './entre-aguas/EntreAguasApp';
 import { meuLugarFavoritoApp } from './meu-lugar-favorito/MeuLugarFavoritoApp';
 import { PLANNED_APPS } from './planned';
@@ -10,6 +11,7 @@ import { windowLabApp } from './window-lab/WindowLabApp';
 /** Ordem importa: define a ordem dos ícones e do menu. */
 export const BUILT_IN_APPS: readonly AppDefinition[] = [
   meuLugarFavoritoApp,
+  correioApp,
   ...PLANNED_APPS,
   entreAguasApp,
   aboutApp,

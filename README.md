@@ -74,3 +74,7 @@ Código em src/apps/meu-lugar-favorito/. Textos e foto ficam em data.ts (MEMORY)
 O ícone **Entre Águas** abre o outro projeto em uma nova guia, mas só depois que ela abrir todos os aplicativos do presente (a lista está em `ENTRE_AGUAS_REQUIRES`, em src/apps/entre-aguas/EntreAguasApp.ts). Enquanto isso, o ícone mostra um cadeado e avisa quantos cantinhos faltam. As visitas ficam no localStorage (`larios:app:sistema:visitados`). Apps ainda marcados como *Em breve* não contam como vistos.
 
 O endereço fica em `ENTRE_AGUAS_URL`. O padrão `../EntreAguas/` serve para repositórios do mesmo usuário no GitHub Pages. Para outro endereço: `VITE_ENTRE_AGUAS_URL=https://... npm run build`.
+
+## App 02: Correio
+
+Código em src/apps/correio/. Todas as cartas ficam em `src/apps/correio/data.ts` (`LETTERS`): título, descrição, parágrafos, selo e despedida. Para assinar com um nome, preencha `SENDER_NAME`; para tirar o selo "Textos provisórios", mude `PROVISIONAL` para `false`. Não troque os `id` depois de publicar, porque é por eles que o navegador lembra o que foi lido e o que está no coração (`larios:app:correio:lidas` e `favoritas`).
