@@ -90,6 +90,7 @@ export class StartMenu {
 
   private appItem(app: AppDefinition): HTMLButtonElement {
     const planned = app.status === 'planned';
+    const locked = !planned && this.deps.apps.isLocked(app);
     const button = el(
       'button',
       {
@@ -99,6 +100,7 @@ export class StartMenu {
       el('span', { class: 'menu-item__icon' }, svgToElement(icon(app.icon, 32))),
       el('span', { class: 'menu-item__text' }, el('span', { class: 'menu-item__title', text: app.title })),
       planned ? el('span', { class: 'menu-item__tag', text: 'Em breve' }) : null,
+      locked ? el('span', { class: 'menu-item__tag', text: 'Bloqueado' }) : null,
     );
     button.addEventListener('click', () => {
       this.close();

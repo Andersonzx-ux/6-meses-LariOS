@@ -68,3 +68,9 @@ Para guardar progresso: `ctx.services.storage.app('mood').set('chave', valor)`.
 ## App 01: Meu Lugar Favorito
 
 Código em src/apps/meu-lugar-favorito/. Textos e foto ficam em data.ts (MEMORY); a foto vai em public/memories/ (veja o LEIA-ME.txt de lá). Enquanto provisional for true, o app mostra o selo de conteúdo provisório. As lembranças guardadas ficam no localStorage.
+
+## Atalho do Entre Águas
+
+O ícone **Entre Águas** abre o outro projeto em uma nova guia, mas só depois que ela abrir todos os aplicativos do presente (a lista está em `ENTRE_AGUAS_REQUIRES`, em src/apps/entre-aguas/EntreAguasApp.ts). Enquanto isso, o ícone mostra um cadeado e avisa quantos cantinhos faltam. As visitas ficam no localStorage (`larios:app:sistema:visitados`). Apps ainda marcados como *Em breve* não contam como vistos.
+
+O endereço fica em `ENTRE_AGUAS_URL`. O padrão `../EntreAguas/` serve para repositórios do mesmo usuário no GitHub Pages. Para outro endereço: `VITE_ENTRE_AGUAS_URL=https://... npm run build`.

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppDefinition, SystemServices } from '../types';
 import { AppManager } from './AppManager';
+import { StorageManager } from './StorageManager';
 import { WindowManager } from './WindowManager';
 
 let layer: HTMLElement;
@@ -116,7 +117,8 @@ describe('WindowManager', () => {
 
 describe('AppManager', () => {
   const notify = vi.fn();
-  const services = () => ({ notifications: { notify } }) as unknown as SystemServices;
+  const storage = new StorageManager(null);
+  const services = () => ({ notifications: { notify }, storage }) as unknown as SystemServices;
   const demo: AppDefinition = {
     id: 'demo',
     title: 'Demo',

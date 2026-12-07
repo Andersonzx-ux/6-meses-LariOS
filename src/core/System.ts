@@ -46,7 +46,10 @@ export class System {
     this.windows = new WindowManager(this.desktop.windowLayer, this.audio);
     this.apps = new AppManager(this.windows, services);
     registerBuiltInApps(this.apps);
-    this.desktop.renderIcons(this.apps.list());
+    this.desktop.renderIcons(this.apps.list(), (app) => this.apps.isLocked(app));
+    this.apps.events.on('change', () =>
+      this.desktop.updateLocks(this.apps.list(), (app) => this.apps.isLocked(app)),
+    );
     this.taskbar = new Taskbar({
       windows: this.windows,
       notifications: this.notifications,

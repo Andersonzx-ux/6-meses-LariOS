@@ -61,7 +61,7 @@ try {
   check('boot termina e o desktop fica ativo', (await page.locator('.os[inert]').count()) === 0);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}02-desktop.png` });
-  check('8 ícones na área de trabalho', (await page.locator('.desk-icon').count()) === 8);
+  check('9 ícones na área de trabalho', (await page.locator('.desk-icon').count()) === 9);
   check('relógio e data na barra', /\d{2}:\d{2}/.test(await page.textContent('.tray__time')));
   check('notificação de boas-vindas', (await page.locator('.toast').count()) === 1);
 
@@ -107,7 +107,7 @@ try {
   // Menu iniciar
   await page.click('.start-button');
   check('menu iniciar abre', await page.locator('.start-menu').isVisible());
-  check('menu lista 6 planejados + sistema', (await page.locator('.menu-item').count()) === 10);
+  check('menu lista os aplicativos + sistema', (await page.locator('.menu-item').count()) === 11);
   await page.screenshot({ path: `${OUT}05-start-menu.png` });
   await page.click('.menu-item[data-app-id="correio"]');
   check('menu fecha ao escolher', !(await page.locator('.start-menu').isVisible()));
@@ -313,6 +313,42 @@ try {
   await pm.screenshot({ path: `${OUT}25-mlf-phone-guardada.png` });
   check('Meu Lugar Favorito (celular): guardar funciona ao toque', (await pm.textContent('.mlf-shelf__count')) === '1 lembrança guardada');
   await mlfPhone.close();
+  /* ------------------------------ Entre Águas ------------------------------ */
+  const eaCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await eaCtx.addInitScript(() => {
+    window.__opened = [];
+    window.open = (...args) => {
+      window.__opened.push(args);
+      return null;
+    };
+  });
+  const ea = await eaCtx.newPage();
+  watch(ea);
+  await ea.goto(APP_URL);
+  await waitBoot(ea);
+  await ea.waitForTimeout(400);
+  const eaIcon = '.desk-icon[data-app-id="entre-aguas"]';
+  check('Entre Águas: ícone na área de trabalho com cadeado', (await ea.locator(`${eaIcon}.is-locked .desk-icon__lock`).count()) === 1);
+  await ea.dblclick(eaIcon);
+  await ea.waitForTimeout(300);
+  await ea.screenshot({ path: `${OUT}29-entre-aguas-bloqueado.png` });
+  await ea.waitForSelector('.toast:has-text("cantinhos")', { state: 'visible' });
+  check('Entre Águas: bloqueado, avisa e não abre outra guia', (await ea.evaluate(() => window.__opened.length)) === 0);
+  check('Entre Águas: aparece como bloqueado no menu', (await (async () => { await ea.click('.start-button'); return ea.locator('.menu-item[data-app-id="entre-aguas"] .menu-item__tag').textContent(); })()) === 'Bloqueado');
+  await ea.keyboard.press('Escape');
+  await ea.evaluate(() => {
+    localStorage.setItem('larios:app:sistema:visitados', JSON.stringify(['meu-lugar-favorito', 'correio', 'dreams', 'mood', 'secret', 'us']));
+  });
+  await ea.reload();
+  await waitBoot(ea);
+  await ea.waitForTimeout(400);
+  check('Entre Águas: sem cadeado depois de ver todos os apps', (await ea.locator(`${eaIcon}.is-locked`).count()) === 0);
+  await ea.dblclick(eaIcon);
+  await ea.waitForTimeout(200);
+  const opened = await ea.evaluate(() => window.__opened);
+  check('Entre Águas: liberado, abre em outra guia (noopener)', opened.length === 1 && opened[0][1] === '_blank' && opened[0][2] === 'noopener' && /EntreAguas/.test(opened[0][0]), JSON.stringify(opened));
+  await ea.screenshot({ path: `${OUT}30-entre-aguas-liberado.png` });
+  await eaCtx.close();
   check('sem erros no console', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();

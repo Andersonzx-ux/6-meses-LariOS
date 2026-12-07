@@ -4,6 +4,8 @@ import { EventBus } from '../utils/EventBus';
 import type { WindowManager } from './WindowManager';
 
 const DEFAULT_WINDOW = { width: 520, height: 380 };
+const VISITS_APP = 'sistema';
+const VISITS_KEY = 'visitados';
 
 /**
  * Registro e ciclo de vida dos aplicativos. Cada aplicativo entrega uma
@@ -32,7 +34,7 @@ export class AppManager {
     if (this.definitions.has(definition.id)) {
       throw new Error(`Aplicativo já registrado: ${definition.id}`);
     }
-    if (definition.status === 'available' && !definition.mount) {
+    if (definition.status === 'available' && !definition.mount && !definition.href) {
       throw new Error(`Aplicativo disponível precisa de "mount": ${definition.id}`);
     }
     this.definitions.set(definition.id, definition);
@@ -51,6 +53,51 @@ export class AppManager {
     return (this.running.get(id)?.size ?? 0) > 0;
   }
 
+  /** Ids dos aplicativos que ela já abriu (guardados no navegador). */
+  visited(): string[] {
+    const raw = this.getServices().storage.app(VISITS_APP).get<unknown>(VISITS_KEY, []);
+    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [];
+  }
+
+  /** Aplicativos exigidos por `app` que ela ainda não abriu. */
+  missingFor(app: AppDefinition): AppDefinition[] {
+    const seen = new Set(this.visited());
+    return (app.requires ?? [])
+      .filter((id) => !seen.has(id))
+      .map((id) => this.definitions.get(id))
+      .filter((item): item is AppDefinition => item !== undefined);
+  }
+
+  isLocked(app: AppDefinition): boolean {
+    const seen = new Set(this.visited());
+    return (app.requires ?? []).some((id) => !seen.has(id));
+  }
+
+  private markVisited(id: string): void {
+    const current = this.visited();
+    if (current.includes(id)) return;
+    this.getServices().storage.app(VISITS_APP).set(VISITS_KEY, [...current, id]);
+  }
+
+  private openExternal(app: AppDefinition, services: SystemServices): null {
+    const missing = this.missingFor(app);
+    const locked = (app.requires ?? []).length > 0 && this.isLocked(app);
+    if (locked) {
+      const count = Math.max(missing.length, 1);
+      services.notifications.notify({
+        title: app.title,
+        message:
+          count === 1
+            ? 'Falta só mais um cantinho para conhecer. Depois disso, este lugar se abre.'
+            : `Ainda faltam ${count} cantinhos para conhecer. Depois disso, este lugar se abre.`,
+        icon: 'lock',
+      });
+      return null;
+    }
+    if (app.href) window.open(app.href, '_blank', 'noopener');
+    return null;
+  }
+
   /**
    * Abre um aplicativo. Aplicativos planejados avisam que ainda não existem
    * e retornam `null`.
@@ -62,6 +109,8 @@ export class AppManager {
       console.warn(`[AppManager] aplicativo desconhecido: ${id}`);
       return null;
     }
+
+    if (app.href) return this.openExternal(app, services);
 
     if (app.status === 'planned' || !app.mount) {
       services.notifications.notify({
@@ -107,6 +156,7 @@ export class AppManager {
     const ids = this.running.get(app.id) ?? new Set<string>();
     ids.add(handle.id);
     this.running.set(app.id, ids);
+    this.markVisited(app.id);
     this.events.emit('change', undefined);
     return handle;
   }

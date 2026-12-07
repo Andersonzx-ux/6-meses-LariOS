@@ -246,3 +246,31 @@
     transform: scale(0.95) translateY(6px);
   }
 }
+
+.desk-icon__art {
+  position: relative;
+}
+
+.desk-icon.is-locked .desk-icon__art > .pixel-icon {
+  filter: grayscale(1) opacity(0.55);
+}
+
+.desk-icon.is-locked .desk-icon__label {
+  opacity: 0.8;
+}
+
+.desk-icon__lock {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--white);
+  border: 2px solid var(--black);
+}
+
+.desk-icon__lock .pixel-icon {
+  filter: none;
+}

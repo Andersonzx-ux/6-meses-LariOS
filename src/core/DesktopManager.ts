@@ -1,4 +1,4 @@
-import { createDesktopIcon } from '../components/Desktop/DesktopIcon';
+import { applyLock, createDesktopIcon } from '../components/Desktop/DesktopIcon';
 import { createHomeWidget } from '../components/Desktop/HomeWidget';
 import type { AppDefinition, WallpaperId } from '../types';
 import { el, isCompactViewport, prefersCoarsePointer } from '../utils/dom';
@@ -53,10 +53,18 @@ export class DesktopManager {
   }
 
   /** Recria os atalhos a partir dos aplicativos registrados. */
-  renderIcons(apps: readonly AppDefinition[]): void {
+  renderIcons(apps: readonly AppDefinition[], isLocked: (app: AppDefinition) => boolean = () => false): void {
     const items = apps.filter((app) => app.desktop);
-    this.iconLayer.replaceChildren(...items.map((app) => createDesktopIcon(app)));
+    this.iconLayer.replaceChildren(...items.map((app) => createDesktopIcon(app, isLocked(app))));
     this.selected = null;
+  }
+
+  /** Atualiza só os cadeados, sem recriar os atalhos (mantém seleção e foco). */
+  updateLocks(apps: readonly AppDefinition[], isLocked: (app: AppDefinition) => boolean): void {
+    for (const app of apps) {
+      const button = this.iconLayer.querySelector<HTMLElement>('.desk-icon[data-app-id="' + app.id + '"]');
+      if (button && app.requires) applyLock(button, app, isLocked(app));
+    }
   }
 
   private select(button: HTMLElement | null): void {

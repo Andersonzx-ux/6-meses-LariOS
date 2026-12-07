@@ -1,6 +1,7 @@
 import type { AppManager } from '../core/AppManager';
 import type { AppDefinition } from '../types';
 import { aboutApp } from './about/AboutApp';
+import { entreAguasApp } from './entre-aguas/EntreAguasApp';
 import { meuLugarFavoritoApp } from './meu-lugar-favorito/MeuLugarFavoritoApp';
 import { PLANNED_APPS } from './planned';
 import { settingsApp } from './settings/SettingsApp';
@@ -10,6 +11,7 @@ import { windowLabApp } from './window-lab/WindowLabApp';
 export const BUILT_IN_APPS: readonly AppDefinition[] = [
   meuLugarFavoritoApp,
   ...PLANNED_APPS,
+  entreAguasApp,
   aboutApp,
   windowLabApp,
   settingsApp,

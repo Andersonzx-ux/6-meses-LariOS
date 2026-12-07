@@ -15,6 +15,7 @@ export type IconName =
   | 'mood'
   | 'lock'
   | 'us'
+  | 'falls'
   | 'bell'
   | 'window';
 
@@ -112,6 +113,10 @@ export interface AppDefinition {
   /** Quando verdadeiro, abrir de novo apenas foca a janela existente. */
   singleInstance?: boolean;
   window?: { width: number; height: number; minWidth?: number; minHeight?: number };
+  /** Atalho que abre um endereço externo em outra guia (sem janela e sem `mount`). */
+  href?: string;
+  /** Ids de aplicativos que precisam ter sido abertos antes de este liberar. */
+  requires?: readonly string[];
   /** Ausente em aplicativos planejados. */
   mount?: (root: HTMLElement, ctx: AppContext) => AppInstance | void;
 }
