@@ -1,0 +1,618 @@
+/* Mood: um cantinho de acolhimento no estilo LariOS (branco, vermelho, preto e cinzas). */
+
+.mood {
+  container: mood / inline-size;
+  min-height: 100%;
+  padding: 14px;
+  background: repeating-conic-gradient(var(--gray-100) 0 25%, var(--white) 0 50%) 0 0 / 24px 24px;
+}
+
+.mood-pixel {
+  display: block;
+}
+
+.mood button:focus-visible {
+  outline: 2px dashed var(--red);
+  outline-offset: 3px;
+}
+
+/* ------------------------------ Ilustrações ------------------------------ */
+.mood-scene {
+  --px: 4px;
+  position: relative;
+  width: calc(var(--cols) * var(--px));
+  height: calc(var(--rows) * var(--px));
+  overflow: hidden;
+}
+
+.mood-char,
+.mood-prop {
+  position: absolute;
+  top: calc(var(--y) * var(--px));
+  left: calc(var(--x) * var(--px));
+  display: block;
+  width: calc(var(--w) * var(--px));
+}
+
+.mood-char .mood-pixel,
+.mood-prop .mood-pixel {
+  width: 100%;
+  height: auto;
+}
+
+.mood-char {
+  transform-origin: 50% 100%;
+}
+
+/* A pose de descanso já aparece no cartão, mesmo parada. */
+.m-rest {
+  rotate: -9deg;
+}
+
+/* Movimentos: só acontecem quando a cena está "viva" (cartão escolhido ou tela de resposta). */
+.mood-scene.is-live .m-bob {
+  animation: m-bob 1.4s steps(2) infinite;
+}
+
+.mood-scene.is-live .m-sway {
+  animation: m-sway 2.6s ease-in-out infinite alternate;
+}
+
+.mood-scene.is-live .m-breathe {
+  animation: m-breathe 4.4s ease-in-out infinite;
+}
+
+.mood-scene.is-live .m-rest {
+  animation: m-rest 3.6s ease-in-out infinite alternate;
+}
+
+.mood-scene.is-live .m-floatup {
+  animation: m-floatup 3.2s ease-out infinite var(--delay);
+}
+
+.mood-scene.is-live .m-twinkle {
+  animation: m-twinkle 2.4s steps(3) infinite var(--delay);
+}
+
+.mood-scene.is-live .m-approach {
+  animation:
+    m-approach 1.8s ease-out both,
+    m-pulse 1.3s steps(2) 1.9s infinite alternate;
+}
+
+.mood-scene.is-live .m-hug {
+  animation:
+    m-hug 2s ease-out both,
+    m-pulse 1.4s steps(2) 2.1s infinite alternate;
+}
+
+.mood-scene.is-live .m-pulse {
+  animation: m-pulse 1.3s steps(2) infinite alternate;
+}
+
+.mood-scene.is-live .m-drift {
+  animation: m-drift 5s ease-in-out infinite alternate var(--delay);
+}
+
+.mood-scene.is-live .m-rain {
+  animation: m-rain 2.8s linear infinite var(--delay);
+}
+
+@keyframes m-bob {
+  50% {
+    translate: 0 calc(var(--px) * -1);
+  }
+}
+
+@keyframes m-sway {
+  from {
+    rotate: -2deg;
+  }
+
+  to {
+    rotate: 2deg;
+  }
+}
+
+@keyframes m-breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  50% {
+    scale: 1.07;
+  }
+}
+
+@keyframes m-rest {
+  from {
+    rotate: -10deg;
+  }
+
+  to {
+    rotate: -7deg;
+    translate: 0 calc(var(--px) * -0.5);
+  }
+}
+
+@keyframes m-floatup {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: calc(var(--px) * 1.5) calc(var(--px) * -8);
+  }
+}
+
+@keyframes m-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes m-approach {
+  from {
+    translate: calc(var(--from) * var(--px)) 0;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes m-hug {
+  from {
+    translate: calc(var(--from) * var(--px)) 0;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes m-pulse {
+  to {
+    scale: 1.12;
+  }
+}
+
+@keyframes m-drift {
+  to {
+    translate: calc(var(--px) * 3) 0;
+  }
+}
+
+@keyframes m-rain {
+  0% {
+    opacity: 0;
+    translate: 0 calc(var(--px) * -2);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 calc(var(--px) * 21);
+  }
+}
+
+/* ------------------------------- Escolha ------------------------------- */
+.mood-choose {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--black), 5px 5px 0 var(--gray-500);
+}
+
+.mood-choose.is-entering,
+.mood-response.is-entering {
+  animation: mood-rise 0.45s ease-out both;
+}
+
+.mood-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 700 clamp(1.35rem, 6cqi, 1.9rem) / 1.1 var(--font-pixel);
+}
+
+.mood-title__heart {
+  display: grid;
+  animation: mood-bob 1.6s steps(2) infinite;
+}
+
+.mood-subtitle {
+  margin: 6px 0 0;
+  color: var(--gray-700);
+  font-style: italic;
+}
+
+.mood-intro {
+  padding: 14px 16px 14px 20px;
+  background: var(--gray-50);
+  border-left: 4px solid var(--red);
+  box-shadow: 0 0 0 1px var(--gray-300);
+}
+
+.mood-intro p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.mood-intro__hello {
+  margin-bottom: 6px !important;
+  font: 700 1.1rem var(--font-pixel);
+}
+
+.mood-intro__line + .mood-intro__line {
+  margin-top: 8px !important;
+}
+
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mood-grid__item {
+  display: flex;
+  min-width: 0;
+}
+
+.mood-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 12px;
+  color: var(--black);
+  font: inherit;
+  text-align: center;
+  background: var(--white);
+  border: 0;
+  box-shadow: 0 0 0 1px var(--black), 3px 3px 0 var(--gray-500);
+  cursor: pointer;
+  transition:
+    transform 0.14s steps(3),
+    opacity 0.25s;
+}
+
+.mood-card:hover,
+.mood-card:focus-visible {
+  transform: translateY(-3px);
+}
+
+.mood-card:disabled {
+  color: var(--black);
+  cursor: default;
+}
+
+.mood-card__art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 6px 0;
+  background: var(--gray-50);
+  box-shadow: inset 0 0 0 1px var(--gray-300);
+}
+
+.mood-card__name {
+  font: 700 0.95rem / 1.2 var(--font-pixel);
+}
+
+.mood-card__desc {
+  color: var(--gray-700);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.mood-choose.is-choosing .mood-card:not(.is-picked) {
+  opacity: 0.4;
+}
+
+.mood-card.is-picked {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 0 0 2px var(--red), 4px 4px 0 var(--red);
+}
+
+.mood-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--gray-500);
+}
+
+.mood-closing {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--gray-700);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.mood-surprise {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+/* ------------------------------- Resposta ------------------------------- */
+.mood-response {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 20px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--black), 5px 5px 0 var(--gray-500);
+}
+
+.mood-response .mood-scene {
+  --px: 6px;
+}
+
+.mood-back {
+  align-self: flex-start;
+  min-height: 40px;
+}
+
+.mood-response__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.mood-response__art {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: var(--gray-50);
+  box-shadow: 0 0 0 1px var(--black), 3px 3px 0 var(--gray-500);
+}
+
+.mood-response__title {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mood-response__name {
+  margin: 0;
+  font: 700 clamp(1.3rem, 5.5cqi, 1.8rem) / 1.15 var(--font-pixel);
+}
+
+.mood-response__name:focus {
+  outline: none;
+}
+
+.mood-response__desc {
+  margin: 0;
+  color: var(--gray-700);
+  font-style: italic;
+}
+
+.mood-message {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 62ch;
+  padding: 16px 18px 18px;
+  background: var(--gray-50);
+  border-left: 4px solid var(--red);
+  box-shadow: 0 0 0 1px var(--gray-300);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.mood-message__p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mood-message__list {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.mood-message__list li {
+  padding-left: 0.2em;
+}
+
+.mood-message__list li::marker {
+  color: var(--red);
+}
+
+.mood-message.is-revealing > * {
+  opacity: 0;
+  animation: mood-rise 0.7s ease-out forwards;
+}
+
+.mood-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.mood-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.mood-more .mood-pixel {
+  filter: brightness(0) invert(1);
+}
+
+.mood-after {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mood-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--gray-500);
+}
+
+.mood-nav .btn {
+  min-height: 44px;
+}
+
+.mood-main-message {
+  margin: 0;
+  color: var(--gray-700);
+  font-style: italic;
+  text-align: center;
+}
+
+.mood-response.is-entering .mood-after,
+.mood-response.is-entering .mood-nav,
+.mood-response.is-entering .mood-main-message {
+  animation: mood-rise 0.7s var(--after, 0s) ease-out both;
+}
+
+/* Bilhete de "mais carinho" e "surpresinha" */
+.mood-note {
+  position: relative;
+  padding: 10px 14px 12px;
+  background: var(--white);
+  box-shadow: 0 0 0 2px var(--black), 3px 3px 0 var(--gray-500);
+}
+
+.mood-note[hidden] {
+  display: none;
+}
+
+.mood-note.is-shown {
+  animation: mood-rise 0.45s ease-out both;
+}
+
+.mood-note__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.mood-note__icon {
+  display: grid;
+}
+
+.mood-note__label {
+  color: var(--red);
+  font: 500 0.75rem var(--font-pixel);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mood-note__text {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.mood-piece {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+}
+
+@keyframes mood-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mood-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@container mood (max-width: 480px) {
+  .mood {
+    padding: 8px;
+  }
+
+  .mood-choose {
+    padding: 14px 12px;
+  }
+
+  .mood-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mood-response {
+    padding: 14px 12px 16px;
+  }
+
+  .mood-response .mood-scene {
+    --px: 5px;
+  }
+
+  .mood-card .mood-scene {
+    --px: 3px;
+  }
+
+  .mood-nav .btn,
+  .mood-more {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .mood-message {
+    padding: 14px 14px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mood *,
+  .mood-scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduce'] .mood * {
+  animation: none !important;
+  transition: none !important;
+}

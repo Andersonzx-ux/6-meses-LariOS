@@ -4,6 +4,7 @@ import { aboutApp } from './about/AboutApp';
 import { correioApp } from './correio/CorreioApp';
 import { dreamsApp } from './dreams/DreamsApp';
 import { entreAguasApp } from './entre-aguas/EntreAguasApp';
+import { moodApp } from './mood/MoodApp';
 import { meuLugarFavoritoApp } from './meu-lugar-favorito/MeuLugarFavoritoApp';
 import { PLANNED_APPS } from './planned';
 import { settingsApp } from './settings/SettingsApp';
@@ -14,6 +15,7 @@ export const BUILT_IN_APPS: readonly AppDefinition[] = [
   meuLugarFavoritoApp,
   correioApp,
   dreamsApp,
+  moodApp,
   ...PLANNED_APPS,
   entreAguasApp,
   aboutApp,

@@ -109,9 +109,9 @@ try {
   check('menu iniciar abre', await page.locator('.start-menu').isVisible());
   check('menu lista os aplicativos + sistema', (await page.locator('.menu-item').count()) === 11);
   await page.screenshot({ path: `${OUT}05-start-menu.png` });
-  await page.click('.menu-item[data-app-id="mood"]');
+  await page.click('.menu-item[data-app-id="secret"]');
   check('menu fecha ao escolher', !(await page.locator('.start-menu').isVisible()));
-  check('app planejado só avisa', (await page.locator('.window[data-app="mood"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
+  check('app planejado só avisa', (await page.locator('.window[data-app="secret"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
   await page.click('.start-button');
   await page.keyboard.press('Escape');
   check('Esc fecha o menu', !(await page.locator('.start-menu').isVisible()));
@@ -274,8 +274,8 @@ try {
   // O resto do sistema continua intacto.
   await app.click('.start-button');
   check('Meu Lugar Favorito: aparece no menu iniciar sem "Em breve"', (await app.locator('.menu-item[data-app-id="meu-lugar-favorito"] .menu-item__tag').count()) === 0);
-  await app.click('.menu-item[data-app-id="mood"]');
-  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="mood"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
+  await app.click('.menu-item[data-app-id="secret"]');
+  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="secret"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
   await app.dblclick('.desk-icon[data-app-id="settings"]');
   check('Configurações continua abrindo', await app.locator('.window[data-app="settings"]').isVisible());
   await mlfCtx.close();
@@ -595,6 +595,131 @@ try {
   await dp.waitForSelector('.drm-star.is-born', { state: 'attached', timeout: 3000 });
   check('Dreams.exe (celular): cadastrar um sonho acende a estrela', (await dp.locator('.drm-star').count()) === 14);
   await drmPhone.close();
+  /* ----------------------------------- Mood ----------------------------------- */
+  const moodCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const mood = await moodCtx.newPage();
+  watch(mood);
+  await mood.goto(APP_URL);
+  await waitBoot(mood);
+  await mood.waitForTimeout(400);
+  const moodWin = '.window[data-app="mood"]';
+  await mood.dblclick('.desk-icon[data-app-id="mood"]');
+  await mood.waitForSelector(`${moodWin} .mood-choose`, { state: 'visible' });
+  await mood.waitForTimeout(700);
+  check('Mood: o ícone abre a janela com o título certo', (await mood.textContent(`${moodWin} .window__title`)) === 'Mood');
+  check('Mood: botão na barra de tarefas', (await mood.locator('.task', { hasText: 'Mood' }).count()) === 1);
+  check('Mood: abertura com os textos combinados', (await mood.textContent('.mood-intro')).includes('Oi, meu amor! ❤️') && (await mood.textContent('.mood-intro')).includes('Como está esse coração hoje?') && (await mood.textContent('.mood-subtitle')) === 'Como você está hoje?');
+  check('Mood: oito sentimentos, cada um com seu personagem', (await mood.locator('.mood-card').count()) === 8 && (await mood.locator('.mood-card .mood-char svg').count()) === 8);
+  await mood.screenshot({ path: `${OUT}70-mood-escolha.png` });
+
+  await mood.click('.mood-card[data-feeling-id="tristinha"]');
+  await mood.waitForTimeout(450);
+  await mood.screenshot({ path: `${OUT}71-mood-escolhendo.png` });
+  check('Mood: o cartão escolhido ganha destaque e os outros ficam suaves', (await mood.locator('.mood-card.is-picked').count()) === 1 && (await mood.locator('.mood-choose.is-choosing').count()) === 1);
+  await mood.waitForSelector('.mood-response', { state: 'visible', timeout: 3000 });
+  check('Mood: a mensagem não aparece de uma vez só', await mood.evaluate(() => { const ps = [...document.querySelectorAll('.mood-message__p')]; return Number(getComputedStyle(ps[ps.length - 1]).opacity) < 0.2; }));
+  await mood.waitForTimeout(1300);
+  await mood.screenshot({ path: `${OUT}72-mood-resposta-inicio.png` });
+  await mood.waitForTimeout(4500);
+  await mood.screenshot({ path: `${OUT}73-mood-resposta.png` });
+  check('Mood: mostra o nome, a ilustração e a mensagem do sentimento', (await mood.textContent('.mood-response__name')) === 'Tristinha' && (await mood.locator('.mood-response .mood-scene.is-live').count()) === 1 && (await mood.textContent('.mood-message')).includes('Não precisa fingir que está tudo bem'));
+  check('Mood: o texto todo fica visível depois da transição', await mood.evaluate(() => [...document.querySelectorAll('.mood-message__p')].every((p) => Number(getComputedStyle(p).opacity) > 0.95)));
+  check('Mood: a mensagem principal fecha a tela', (await mood.textContent('.mood-main-message')) === 'Você não precisa estar bem o tempo inteiro para continuar sendo amada.');
+
+  await mood.click('.mood-more');
+  const first = await mood.textContent('.mood-note__text');
+  await mood.click('.mood-more');
+  const second = await mood.textContent('.mood-note__text');
+  await mood.click('.mood-more');
+  const third = await mood.textContent('.mood-note__text');
+  check('Mood: "Preciso de mais carinho." troca de mensagem e não empilha janelas', first.length > 10 && first !== second && second !== third && (await mood.locator('.mood-note').count()) === 1);
+  await mood.screenshot({ path: `${OUT}74-mood-mais-carinho.png` });
+  await mood.click('.mood-response .mood-surprise');
+  check('Mood: "Uma surpresinha?" revela uma mensagem', (await mood.textContent('.mood-note__label')) === 'Surpresinha' && (await mood.textContent('.mood-note__text')).length > 10);
+
+  await mood.click('.mood-another');
+  await mood.waitForSelector('.mood-choose');
+  check('Mood: dá para escolher outro sentimento (e o foco volta ao cartão)', (await mood.locator('.mood-card').count()) === 8 && (await mood.evaluate(() => document.activeElement?.dataset?.feelingId)) === 'tristinha');
+  await mood.click('.mood-choose .mood-surprise');
+  check('Mood: a surpresinha também existe na tela de escolha', (await mood.textContent('.mood-note__label')) === 'Surpresinha');
+
+  const feelingNames = ['Feliz', 'Apaixonada', 'Com saudade', 'Cansadinha', 'Tristinha', 'Ansiosa', 'Precisando de carinho', 'Quietinha'];
+  const feelingIds = ['feliz', 'apaixonada', 'saudade', 'cansadinha', 'tristinha', 'ansiosa', 'carinho', 'quietinha'];
+  for (let i = 0; i < 8; i++) {
+    await mood.click(`.mood-card[data-feeling-id="${feelingIds[i]}"]`);
+    await mood.waitForSelector('.mood-response', { state: 'visible', timeout: 3000 });
+    const name = await mood.textContent('.mood-response__name');
+    const paragraphs = await mood.locator('.mood-message > *').count();
+    check(`Mood: o sentimento "${feelingNames[i]}" abre a própria mensagem`, name === feelingNames[i] && paragraphs >= 3);
+    if (i === 6) {
+      await mood.waitForTimeout(5000);
+      await mood.screenshot({ path: `${OUT}75-mood-carinho.png` });
+    }
+    if (i === 7) {
+      await mood.waitForTimeout(4000);
+      await mood.screenshot({ path: `${OUT}76-mood-quietinha.png` });
+    }
+    await mood.keyboard.press('Escape');
+    await mood.waitForSelector('.mood-choose');
+  }
+  const moodKeys = await mood.evaluate(() => Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter((k) => k.includes(':mood:') || k.includes('humor') || k.includes('sentimento')));
+  check('Mood: nenhum sentimento é guardado no navegador', moodKeys.length === 0, moodKeys.join(','));
+  const toastText = await mood.evaluate(() => document.querySelector('.toasts')?.textContent ?? '');
+  check('Mood: o sentimento não aparece em notificações', !feelingNames.some((name) => toastText.includes(name)));
+  await mood.reload();
+  await waitBoot(mood);
+  await mood.waitForTimeout(400);
+  await mood.dblclick('.desk-icon[data-app-id="mood"]');
+  await mood.waitForSelector(`${moodWin} .mood-choose`, { state: 'visible' });
+  check('Mood: ao reabrir não há sinal do sentimento anterior', (await mood.locator('.mood-card.is-picked').count()) === 0 && (await mood.locator('.mood-response').count()) === 0);
+  await mood.click('.mood-card[data-feeling-id="feliz"]');
+  await mood.waitForSelector('.mood-response', { state: 'visible', timeout: 3000 });
+  await mood.click('.mood-desktop');
+  await mood.waitForTimeout(400);
+  check('Mood: "Voltar para o desktop" fecha a janela', (await mood.locator(moodWin).count()) === 0 && (await mood.locator('.desktop').isVisible()));
+  await moodCtx.close();
+
+  const moodPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const mp = await moodPhone.newPage();
+  watch(mp);
+  await mp.goto(APP_URL);
+  await waitBoot(mp);
+  await mp.waitForTimeout(400);
+  await mp.tap('.desk-icon[data-app-id="mood"]');
+  await mp.waitForSelector('.mood-choose', { state: 'visible' });
+  await mp.waitForTimeout(700);
+  const phoneChoose = await mp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    const cards = [...document.querySelectorAll('.mood-card')].map((b) => b.getBoundingClientRect());
+    return {
+      overflowX: c.scrollWidth > c.clientWidth + 1,
+      page: document.documentElement.scrollWidth > innerWidth,
+      cols: getComputedStyle(document.querySelector('.mood-grid')).gridTemplateColumns.split(' ').length,
+      minH: Math.min(...cards.map((r) => r.height)),
+      minW: Math.min(...cards.map((r) => r.width)),
+      sceneFits: [...document.querySelectorAll('.mood-card')].every((b) => b.querySelector('.mood-scene').getBoundingClientRect().width <= b.getBoundingClientRect().width),
+    };
+  });
+  check('Mood (celular): dois cartões por linha e sem rolagem horizontal', phoneChoose.cols === 2 && !phoneChoose.overflowX && !phoneChoose.page, JSON.stringify(phoneChoose));
+  check('Mood (celular): cartões grandes para tocar e personagens inteiros', phoneChoose.minH >= 120 && phoneChoose.minW >= 120 && phoneChoose.sceneFits, JSON.stringify(phoneChoose));
+  await mp.screenshot({ path: `${OUT}77-mood-celular-escolha.png` });
+  await mp.tap('.mood-card[data-feeling-id="ansiosa"]');
+  await mp.waitForSelector('.mood-response', { state: 'visible', timeout: 3000 });
+  await mp.waitForTimeout(5200);
+  const phoneResponse = await mp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    const more = document.querySelector('.mood-more').getBoundingClientRect();
+    const another = document.querySelector('.mood-another').getBoundingClientRect();
+    const scene = document.querySelector('.mood-response .mood-scene').getBoundingClientRect();
+    return { overflowX: c.scrollWidth > c.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, moreH: more.height, anotherH: another.height, sceneRight: scene.right, sceneLeft: scene.left, vw: innerWidth };
+  });
+  check('Mood (celular): resposta sem rolagem horizontal e ilustração dentro da tela', !phoneResponse.overflowX && !phoneResponse.page && phoneResponse.sceneLeft >= 0 && phoneResponse.sceneRight <= phoneResponse.vw, JSON.stringify(phoneResponse));
+  check('Mood (celular): botões com área de toque adequada', phoneResponse.moreH >= 44 && phoneResponse.anotherH >= 44, JSON.stringify(phoneResponse));
+  await mp.screenshot({ path: `${OUT}78-mood-celular-resposta.png` });
+  await mp.tap('.mood-more');
+  check('Mood (celular): "Preciso de mais carinho." funciona ao toque', (await mp.locator('.mood-note').isVisible()) && (await mp.textContent('.mood-note__text')).length > 10);
+  await mp.screenshot({ path: `${OUT}79-mood-celular-carinho.png` });
+  await moodPhone.close();
   /* ------------------------------ Entre Águas ------------------------------ */
   const eaCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await eaCtx.addInitScript(() => {

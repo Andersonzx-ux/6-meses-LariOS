@@ -82,3 +82,7 @@ Código em src/apps/correio/. Todas as cartas ficam em `src/apps/correio/data.ts
 ## App 03: Dreams.exe
 
 Código em src/apps/dreams/. Os sonhos de exemplo ficam em `src/apps/dreams/data.ts` (`SEED_DREAMS`): troque, apague ou acrescente à vontade; mude `PROVISIONAL` para `false` para tirar o selo "Sonhos de exemplo". Para um sonho que já foi vivido, preencha `realized` (data AAAA-MM-DD, recordação e, se quiser, `photo: 'dreams/arquivo.jpg'` com o arquivo em public/dreams/). Não mude os `id` depois de publicar: o navegador usa esses ids para lembrar o que foi marcado. Sonhos cadastrados no próprio app e fotos escolhidas por ela ficam no localStorage (as fotos são reduzidas para no máximo 800 px antes de guardar).
+
+## App 04: Mood
+
+Código em src/apps/mood/. Todas as mensagens ficam em `src/apps/mood/data.ts`: `FEELINGS` (sentimentos, com `face` e `animation` escolhidos entre os desenhos de `art.ts`), `COMFORT_MESSAGES` ("Preciso de mais carinho.") e `SURPRISE_MESSAGES` ("Uma surpresinha?"). **Privacidade:** o Mood não usa o armazenamento do navegador, não cria histórico, não manda notificações e não envia nada a servidor; o sentimento escolhido só existe enquanto a janela está aberta (há um teste automático que garante isso).
