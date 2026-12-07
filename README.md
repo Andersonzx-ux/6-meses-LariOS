@@ -78,3 +78,7 @@ O endereço fica em `ENTRE_AGUAS_URL`. O padrão `../EntreAguas/` serve para rep
 ## App 02: Correio
 
 Código em src/apps/correio/. Todas as cartas ficam em `src/apps/correio/data.ts` (`LETTERS`): título, descrição, parágrafos, selo e despedida. Para assinar com um nome, preencha `SENDER_NAME`; para tirar o selo "Textos provisórios", mude `PROVISIONAL` para `false`. Não troque os `id` depois de publicar, porque é por eles que o navegador lembra o que foi lido e o que está no coração (`larios:app:correio:lidas` e `favoritas`).
+
+## App 03: Dreams.exe
+
+Código em src/apps/dreams/. Os sonhos de exemplo ficam em `src/apps/dreams/data.ts` (`SEED_DREAMS`): troque, apague ou acrescente à vontade; mude `PROVISIONAL` para `false` para tirar o selo "Sonhos de exemplo". Para um sonho que já foi vivido, preencha `realized` (data AAAA-MM-DD, recordação e, se quiser, `photo: 'dreams/arquivo.jpg'` com o arquivo em public/dreams/). Não mude os `id` depois de publicar: o navegador usa esses ids para lembrar o que foi marcado. Sonhos cadastrados no próprio app e fotos escolhidas por ela ficam no localStorage (as fotos são reduzidas para no máximo 800 px antes de guardar).

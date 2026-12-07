@@ -109,9 +109,9 @@ try {
   check('menu iniciar abre', await page.locator('.start-menu').isVisible());
   check('menu lista os aplicativos + sistema', (await page.locator('.menu-item').count()) === 11);
   await page.screenshot({ path: `${OUT}05-start-menu.png` });
-  await page.click('.menu-item[data-app-id="dreams"]');
+  await page.click('.menu-item[data-app-id="mood"]');
   check('menu fecha ao escolher', !(await page.locator('.start-menu').isVisible()));
-  check('app planejado só avisa', (await page.locator('.window[data-app="dreams"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
+  check('app planejado só avisa', (await page.locator('.window[data-app="mood"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
   await page.click('.start-button');
   await page.keyboard.press('Escape');
   check('Esc fecha o menu', !(await page.locator('.start-menu').isVisible()));
@@ -274,8 +274,8 @@ try {
   // O resto do sistema continua intacto.
   await app.click('.start-button');
   check('Meu Lugar Favorito: aparece no menu iniciar sem "Em breve"', (await app.locator('.menu-item[data-app-id="meu-lugar-favorito"] .menu-item__tag').count()) === 0);
-  await app.click('.menu-item[data-app-id="dreams"]');
-  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="dreams"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
+  await app.click('.menu-item[data-app-id="mood"]');
+  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="mood"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
   await app.dblclick('.desk-icon[data-app-id="settings"]');
   check('Configurações continua abrindo', await app.locator('.window[data-app="settings"]').isVisible());
   await mlfCtx.close();
@@ -427,6 +427,174 @@ try {
   await cp.waitForSelector('.cor-bubble.is-shown', { state: 'visible', timeout: 3000 });
   check('Correio (celular): guardar no coração funciona ao toque', (await cp.locator('.cor-fav.is-on').count()) === 1);
   await corPhone.close();
+  /* -------------------------------- Dreams.exe -------------------------------- */
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  const drmCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const drm = await drmCtx.newPage();
+  watch(drm);
+  await drm.goto(APP_URL);
+  await waitBoot(drm);
+  await drm.waitForTimeout(400);
+  const drmWin = '.window[data-app="dreams"]';
+  const openDreams = async (page, tap = false) => {
+    if (tap) await page.tap('.desk-icon[data-app-id="dreams"]');
+    else await page.dblclick('.desk-icon[data-app-id="dreams"]');
+    await page.waitForSelector(`${drmWin} .drm-intro`, { state: 'visible' });
+  };
+  await openDreams(drm);
+  check('Dreams.exe: o ícone abre a janela com o título certo', (await drm.textContent(`${drmWin} .window__title`)) === 'Dreams.exe');
+  check('Dreams.exe: botão na barra de tarefas', (await drm.locator('.task', { hasText: 'Dreams.exe' }).count()) === 1);
+  await drm.waitForTimeout(1800);
+  await drm.screenshot({ path: `${OUT}50-dreams-intro.png` });
+  check('Dreams.exe: introdução com os textos combinados', (await drm.textContent('.drm-intro')).includes('Existem sonhos que a gente guarda só para si.') && (await drm.textContent('.drm-intro')).includes('pedacinhos do futuro'));
+  await drm.click('.drm-intro__open');
+  await drm.waitForSelector('.drm-home', { state: 'visible' });
+  await drm.waitForTimeout(1500);
+  await drm.screenshot({ path: `${OUT}51-dreams-ceu.png` });
+  check('Dreams.exe: uma estrela por sonho', (await drm.locator('.drm-star').count()) === 13);
+  check('Dreams.exe: subtítulo', (await drm.textContent('.drm-subtitle')) === 'Sonhos para viver juntos.');
+  const skyBox = await drm.locator('.drm-sky').boundingBox();
+  const starBoxes = await drm.locator('.drm-star').evaluateAll((nodes) => nodes.map((n) => { const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; }));
+  check('Dreams.exe: todas as estrelas dentro do céu e com área de toque de 44px', starBoxes.every((b) => b.w >= 44 && b.h >= 44 && b.x > skyBox.x && b.x < skyBox.x + skyBox.width && b.y > skyBox.y && b.y < skyBox.y + skyBox.height));
+  await drm.click('.drm-filter[data-filter="grandes"]');
+  check('Dreams.exe: filtro de categoria mostra 3 estrelas', (await drm.locator('.drm-star').count()) === 3);
+  await drm.click('.drm-filter[data-filter="all"]');
+
+  await drm.click('.drm-star[data-dream-id="por-do-sol"]');
+  await drm.waitForSelector('.drm-detail', { state: 'visible' });
+  check('Dreams.exe: abre os detalhes com nome e categoria', (await drm.textContent('.drm-dream__title')) === 'Ver o pôr do sol juntinhos' && (await drm.textContent('.drm-tag')) === 'Sonhos simples');
+  check('Dreams.exe: o foco vai para o título', (await drm.evaluate(() => document.activeElement?.className)) === 'drm-dream__title');
+  await drm.screenshot({ path: `${OUT}52-dreams-detalhe.png` });
+  await drm.click('.drm-wait');
+  await drm.waitForSelector('.drm-hero.is-glow', { state: 'attached', timeout: 2000 });
+  await drm.waitForTimeout(450);
+  await drm.screenshot({ path: `${OUT}53-dreams-brilho.png` });
+  check('Dreams.exe: "ainda nos espera" mostra a mensagem carinhosa', (await drm.textContent('.drm-bubble')) === 'Um dia, a gente transforma essa estrelinha em lembrança.');
+  await drm.click('.drm-back');
+  await drm.waitForSelector('.drm-sky');
+  check('Dreams.exe: a estrela fica acesa e o foco volta para ela', (await drm.locator('.drm-star[data-dream-id="por-do-sol"].is-waiting').count()) === 1 && (await drm.evaluate(() => document.activeElement?.dataset?.dreamId)) === 'por-do-sol');
+
+  await drm.click('.drm-secret');
+  check('Dreams.exe: estrela escondida revela uma mensagem', (await drm.textContent('.drm-whisper')).includes('estrela escondida'));
+
+  await drm.click('.drm-tab[data-tab="cartoes"]');
+  await drm.waitForSelector('.drm-card');
+  check('Dreams.exe: Cartões lista todos agrupados por categoria', (await drm.locator('.drm-card').count()) === 13 && (await drm.locator('.drm-group').count()) === 4);
+  await drm.screenshot({ path: `${OUT}54-dreams-cartoes.png` });
+  await drm.click('.drm-tab[data-tab="universo"]');
+  await drm.waitForSelector('.drm-universe-note');
+  await drm.waitForTimeout(1200);
+  check('Dreams.exe: Nosso Universo mostra a frase e todas as estrelas', (await drm.textContent('.drm-universe-note__phrase')).startsWith('Talvez o futuro seja só um monte de pequenos momentos') && (await drm.locator('.drm-star').count()) === 13);
+  await drm.screenshot({ path: `${OUT}55-dreams-universo.png` });
+  await drm.click('.drm-secret-hit');
+  check('Dreams.exe: constelação escondida revela uma declaração', (await drm.textContent('.drm-whisper')).includes('caminhar até você'));
+  await drm.click('.drm-tab[data-tab="ceu"]');
+
+  await drm.click('.drm-add');
+  await drm.waitForSelector('.drm-add-view');
+  await drm.click('.drm-save');
+  check('Dreams.exe: cadastro sem nome avisa e não salva', await drm.locator('#drm-name-error').isVisible() && (await drm.locator('.drm-add-view').count()) === 1);
+  await drm.fill('#drm-name', 'Ver uma chuva de estrelas');
+  await drm.click('.drm-choice__option[data-value="simples"]');
+  await drm.fill('#drm-description', 'Deitar na grama e esperar o céu riscar.');
+  await drm.click('.drm-icons__option[data-value="moon"]');
+  await drm.screenshot({ path: `${OUT}56-dreams-novo.png` });
+  await drm.click('.drm-save');
+  await drm.waitForSelector('.drm-star.is-born', { state: 'attached', timeout: 3000 });
+  check('Dreams.exe: o sonho novo vira uma estrela no céu', (await drm.locator('.drm-star').count()) === 14 && (await drm.textContent('.drm-hint')).includes('estrela nova'));
+  check('Dreams.exe: resumo atualizado', (await drm.textContent('.drm-summary')).startsWith('14 sonhos guardados'));
+
+  await drm.click('.drm-star[data-dream-id="piquenique"]');
+  await drm.waitForSelector('.drm-detail');
+  await drm.click('.drm-done');
+  await drm.fill('#drm-date', '2026-08-15');
+  await drm.fill('#drm-memory', 'Levamos uma toalha e ficamos até escurecer.');
+  await drm.setInputFiles('.drm-file', { name: 'foto.png', mimeType: 'image/png', buffer: PNG });
+  await drm.waitForSelector('.drm-photo__img', { state: 'visible', timeout: 4000 });
+  check('Dreams.exe: foto escolhida é reduzida e vira data URL JPEG', (await drm.getAttribute('.drm-photo__img', 'src')).startsWith('data:image/jpeg'));
+  await drm.click('.drm-save');
+  await drm.waitForSelector('.drm-memory');
+  await drm.waitForTimeout(400);
+  check('Dreams.exe: realizado mostra mensagem, data, recordação e foto', (await drm.textContent('.drm-bubble')).startsWith('Olha só... um sonho a menos na lista') && (await drm.textContent('.drm-memory__date')) === '15/08/2026' && (await drm.textContent('.drm-memory__text')).includes('toalha') && (await drm.evaluate(() => document.querySelector('.drm-memory__photo').naturalWidth)) > 0);
+  await drm.screenshot({ path: `${OUT}57-dreams-realizado.png` });
+  await drm.click('.drm-back');
+  await drm.waitForSelector('.drm-sky');
+  check('Dreams.exe: a estrela realizada muda de aparência e o resumo conta', (await drm.locator('.drm-star[data-dream-id="piquenique"].is-done').count()) === 1 && (await drm.textContent('.drm-summary')).includes('1 já virou lembrança'));
+
+  await drm.click('.drm-star[data-dream-id="piquenique"]');
+  await drm.waitForSelector('.drm-detail');
+  await drm.keyboard.press('Escape');
+  await drm.waitForSelector('.drm-sky');
+  check('Dreams.exe: Esc fecha o sonho e a janela continua aberta', (await drm.locator(drmWin).count()) === 1);
+
+  await drm.reload();
+  await waitBoot(drm);
+  await drm.waitForTimeout(400);
+  await openDreams(drm);
+  await drm.click('.drm-intro__open');
+  await drm.waitForSelector('.drm-home');
+  check('Dreams.exe: tudo continua depois de recarregar (espera, realizado e sonho novo)', (await drm.locator('.drm-star').count()) === 14 && (await drm.locator('.drm-star.is-waiting').count()) === 1 && (await drm.locator('.drm-star.is-done').count()) === 1);
+  await drm.click('.drm-star[data-dream-id="piquenique"]');
+  await drm.waitForSelector('.drm-memory');
+  check('Dreams.exe: o sonho realizado continua disponível para consulta, com a foto', (await drm.textContent('.drm-memory__text')).includes('toalha') && (await drm.evaluate(() => document.querySelector('.drm-memory__photo').naturalWidth)) > 0);
+  await drmCtx.close();
+
+  const drmPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const dp = await drmPhone.newPage();
+  watch(dp);
+  await dp.goto(APP_URL);
+  await waitBoot(dp);
+  await dp.waitForTimeout(400);
+  await openDreams(dp, true);
+  await dp.tap('.drm-intro__open');
+  await dp.waitForSelector('.drm-home');
+  await dp.waitForTimeout(1500);
+  const phoneSky = await dp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    const sky = document.querySelector('.drm-sky').getBoundingClientRect();
+    const stars = [...document.querySelectorAll('.drm-star')].map((n) => n.getBoundingClientRect());
+    const centers = stars.map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 }));
+    let minGap = Infinity;
+    for (let i = 0; i < centers.length; i++) for (let j = i + 1; j < centers.length; j++) minGap = Math.min(minGap, Math.hypot(centers[i].x - centers[j].x, centers[i].y - centers[j].y));
+    return {
+      overflowX: c.scrollWidth > c.clientWidth + 1,
+      page: document.documentElement.scrollWidth > innerWidth,
+      portrait: sky.height > sky.width,
+      minTarget: Math.min(...stars.map((r) => Math.min(r.width, r.height))),
+      minGap,
+      inside: centers.every((p) => p.x > sky.x && p.x < sky.right && p.y > sky.y && p.y < sky.bottom),
+    };
+  });
+  check('Dreams.exe (celular): sem rolagem horizontal e céu em retrato', !phoneSky.overflowX && !phoneSky.page && phoneSky.portrait, JSON.stringify(phoneSky));
+  check('Dreams.exe (celular): estrelas fáceis de tocar e sem se sobrepor', phoneSky.minTarget >= 44 && phoneSky.minGap >= 30 && phoneSky.inside, JSON.stringify(phoneSky));
+  await dp.screenshot({ path: `${OUT}58-dreams-celular-ceu.png` });
+  await dp.tap('.drm-star[data-dream-id="viagem-especial"]');
+  await dp.waitForSelector('.drm-detail');
+  const phoneDetail = await dp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    return { overflowX: c.scrollWidth > c.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, waitH: document.querySelector('.drm-wait').getBoundingClientRect().height, doneH: document.querySelector('.drm-done').getBoundingClientRect().height };
+  });
+  check('Dreams.exe (celular): detalhes sem rolagem horizontal e botões com 44px', !phoneDetail.overflowX && !phoneDetail.page && phoneDetail.waitH >= 44 && phoneDetail.doneH >= 44, JSON.stringify(phoneDetail));
+  await dp.tap('.drm-wait');
+  await dp.waitForSelector('.drm-bubble.is-shown', { state: 'visible', timeout: 3000 });
+  await dp.waitForTimeout(500);
+  await dp.screenshot({ path: `${OUT}59-dreams-celular-detalhe.png` });
+  check('Dreams.exe (celular): "ainda nos espera" funciona ao toque', (await dp.locator('.drm-wait.is-on').count()) === 1);
+  await dp.tap('.drm-back');
+  await dp.waitForSelector('.drm-sky');
+  await dp.tap('.drm-add');
+  await dp.waitForSelector('.drm-add-view');
+  await dp.fill('#drm-name', 'Um sonho no celular');
+  const phoneForm = await dp.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    return { overflowX: c.scrollWidth > c.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, minOption: Math.min(...[...document.querySelectorAll('.drm-choice__option, .drm-icons__option')].map((b) => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))) };
+  });
+  check('Dreams.exe (celular): formulário sem rolagem horizontal e com áreas de toque grandes', !phoneForm.overflowX && !phoneForm.page && phoneForm.minOption >= 44, JSON.stringify(phoneForm));
+  await dp.screenshot({ path: `${OUT}60-dreams-celular-novo.png` });
+  await dp.tap('.drm-save');
+  await dp.waitForSelector('.drm-star.is-born', { state: 'attached', timeout: 3000 });
+  check('Dreams.exe (celular): cadastrar um sonho acende a estrela', (await dp.locator('.drm-star').count()) === 14);
+  await drmPhone.close();
   /* ------------------------------ Entre Águas ------------------------------ */
   const eaCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await eaCtx.addInitScript(() => {

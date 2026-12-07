@@ -2,6 +2,7 @@ import type { AppManager } from '../core/AppManager';
 import type { AppDefinition } from '../types';
 import { aboutApp } from './about/AboutApp';
 import { correioApp } from './correio/CorreioApp';
+import { dreamsApp } from './dreams/DreamsApp';
 import { entreAguasApp } from './entre-aguas/EntreAguasApp';
 import { meuLugarFavoritoApp } from './meu-lugar-favorito/MeuLugarFavoritoApp';
 import { PLANNED_APPS } from './planned';
@@ -12,6 +13,7 @@ import { windowLabApp } from './window-lab/WindowLabApp';
 export const BUILT_IN_APPS: readonly AppDefinition[] = [
   meuLugarFavoritoApp,
   correioApp,
+  dreamsApp,
   ...PLANNED_APPS,
   entreAguasApp,
   aboutApp,
