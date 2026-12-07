@@ -200,6 +200,119 @@ try {
   check('tablet: toque abre aplicativo', (await tablet.locator('.window[data-app="settings"]').count()) === 1);
   await tab.close();
 
+  /* ------------------------- Meu Lugar Favorito ------------------------- */
+  const mlfCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const app = await mlfCtx.newPage();
+  watch(app);
+  await app.goto(APP_URL);
+  await waitBoot(app);
+  await app.waitForTimeout(500);
+  const mlfWin = '.window[data-app="meu-lugar-favorito"]';
+  await app.dblclick('.desk-icon[data-app-id="meu-lugar-favorito"]');
+  await app.waitForSelector(mlfWin, { state: 'visible' });
+  check('Meu Lugar Favorito: o ícone abre a janela', await app.locator(mlfWin).isVisible());
+  check('Meu Lugar Favorito: título na barra', (await app.textContent(`${mlfWin} .window__title`)) === 'Meu Lugar Favorito');
+  check('Meu Lugar Favorito: botão na barra de tarefas', (await app.locator('.task', { hasText: 'Meu Lugar Favorito' }).count()) === 1);
+  await app.waitForSelector('.mlf-intro');
+  await app.waitForTimeout(1900);
+  check('Meu Lugar Favorito: introdução com as três frases', (await app.locator('.mlf-intro__line').count()) === 3 && (await app.textContent('.mlf-intro')).includes('inesquecíveis simplesmente porque estivemos juntos'));
+  await app.screenshot({ path: `${OUT}20-mlf-intro.png` });
+  const mlfStart = Date.now();
+  await app.waitForSelector('.mlf-album', { timeout: 12000 });
+  check('Meu Lugar Favorito: a introdução avança sozinha, sem demorar', Date.now() - mlfStart < 8000, `${Date.now() - mlfStart}ms depois da leitura`);
+  await app.waitForTimeout(900);
+  check('Meu Lugar Favorito: título, etiqueta e subtítulo', (await app.textContent('.mlf-title')) === 'Meu Lugar Favorito' && (await app.textContent('.mlf-tag')) === 'Nossa lembrança' && (await app.textContent('.mlf-subtitle')) === 'Um cantinho só nosso.');
+  check('Meu Lugar Favorito: estado vazio bonito (sem foto)', (await app.locator('.mlf-empty').isVisible()) && (await app.locator('.mlf-corner').count()) === 4);
+  check('Meu Lugar Favorito: conteúdo provisório identificado', await app.locator('.mlf-provisional').isVisible());
+  check('Meu Lugar Favorito: local, data, descrição e mensagem', (await app.locator('.mlf-facts dd').count()) === 2 && (await app.locator('.mlf-note p').textContent()).length > 5 && (await app.locator('.mlf-description').textContent()).length > 5);
+  const wide = await app.evaluate(() => { const c = document.querySelector('.window__content'); const body = document.querySelector('.mlf-body'); return { overflowX: c.scrollWidth > c.clientWidth + 1, cols: getComputedStyle(body).gridTemplateColumns.split(' ').length }; });
+  check('Meu Lugar Favorito: duas colunas no computador, sem rolagem horizontal', wide.cols === 2 && !wide.overflowX, JSON.stringify(wide));
+  await app.screenshot({ path: `${OUT}21-mlf-album.png` });
+
+  // Interação especial: guardar uma lembrança.
+  check('Meu Lugar Favorito: a estante começa vazia', (await app.textContent('.mlf-shelf__count')) === 'Nenhuma lembrança guardada ainda.');
+  await app.click('.mlf-save');
+  await app.waitForSelector('.mlf-bubble.is-shown', { state: 'visible', timeout: 6000 });
+  check('Meu Lugar Favorito: mensagem de carinho ao guardar', (await app.textContent('.mlf-bubble')) === 'Que a gente ainda tenha muitos lugares para chamar de nossos.');
+  check('Meu Lugar Favorito: a estante ganha a lembrança', (await app.textContent('.mlf-shelf__count')) === '1 lembrança guardada' && (await app.locator('.mlf-slot.is-filled').count()) === 1);
+  check('Meu Lugar Favorito: o botão volta a funcionar', await app.locator('.mlf-save').isEnabled());
+  await app.waitForTimeout(700);
+  await app.screenshot({ path: `${OUT}22-mlf-guardada.png` });
+  await app.click('.mlf-save');
+  await app.waitForFunction(() => document.querySelector('.mlf-shelf__count')?.textContent === '2 lembranças guardadas', null, { timeout: 6000 });
+  check('Meu Lugar Favorito: guardar de novo soma', true);
+
+  // Janela: minimizar, restaurar, maximizar, fechar.
+  await app.click(`${mlfWin} .win-btn--minimize`);
+  check('Meu Lugar Favorito: minimiza', !(await app.locator(mlfWin).isVisible()));
+  await app.click('.task:has-text("Meu Lugar Favorito")');
+  check('Meu Lugar Favorito: restaura pela barra de tarefas', await app.locator(mlfWin).isVisible());
+  await app.click(`${mlfWin} .win-btn--maximize`);
+  const big = await app.locator(mlfWin).boundingBox();
+  check('Meu Lugar Favorito: maximiza', big.width >= 1270 && big.height >= 740, `${big.width}x${big.height}`);
+  await app.waitForTimeout(300);
+  check('Meu Lugar Favorito: maximizada, sem rolagem horizontal', await app.evaluate(() => { const c = document.querySelector('.window__content'); return c.scrollWidth <= c.clientWidth + 1; }));
+  await app.click(`${mlfWin} .win-btn--maximize`);
+  await app.click(`${mlfWin} .win-btn--close`);
+  check('Meu Lugar Favorito: fecha', (await app.locator(mlfWin).count()) === 0);
+
+  // Persistência: ao reabrir (e recarregar), as lembranças continuam lá.
+  await app.dblclick('.desk-icon[data-app-id="meu-lugar-favorito"]');
+  await app.waitForSelector('.mlf-intro');
+  await app.click('.mlf-intro__open');
+  await app.waitForSelector('.mlf-album');
+  check('Meu Lugar Favorito: reabrir mantém as lembranças guardadas', (await app.textContent('.mlf-shelf__count')) === '2 lembranças guardadas');
+  await app.reload();
+  await waitBoot(app);
+  await app.dblclick('.desk-icon[data-app-id="meu-lugar-favorito"]');
+  await app.click('.mlf-intro__open');
+  await app.waitForSelector('.mlf-album');
+  check('Meu Lugar Favorito: recarregar a página mantém as lembranças', (await app.textContent('.mlf-shelf__count')) === '2 lembranças guardadas');
+  const savedKeys = await app.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('meu-lugar-favorito')));
+  check('Meu Lugar Favorito: guarda só o necessário no LocalStorage', savedKeys.length === 2 && savedKeys.every((k) => k.startsWith('larios:app:meu-lugar-favorito:')), savedKeys.join(','));
+
+  // O resto do sistema continua intacto.
+  await app.click('.start-button');
+  check('Meu Lugar Favorito: aparece no menu iniciar sem "Em breve"', (await app.locator('.menu-item[data-app-id="meu-lugar-favorito"] .menu-item__tag').count()) === 0);
+  await app.click('.menu-item[data-app-id="correio"]');
+  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="correio"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
+  await app.dblclick('.desk-icon[data-app-id="settings"]');
+  check('Configurações continua abrindo', await app.locator('.window[data-app="settings"]').isVisible());
+  await mlfCtx.close();
+
+  // Celular: a janela vira tela cheia e a foto mantém a proporção.
+  const mlfPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const pm = await mlfPhone.newPage();
+  watch(pm);
+  await pm.goto(APP_URL);
+  await waitBoot(pm);
+  await pm.waitForTimeout(400);
+  await pm.tap('.desk-icon[data-app-id="meu-lugar-favorito"]');
+  await pm.waitForSelector('.mlf-intro');
+  await pm.waitForTimeout(1800);
+  await pm.screenshot({ path: `${OUT}23-mlf-phone-intro.png` });
+  await pm.tap('.mlf-intro__open');
+  await pm.waitForSelector('.mlf-album');
+  await pm.waitForTimeout(900);
+  const pw = await pm.locator('.window[data-app="meu-lugar-favorito"]').boundingBox();
+  check('Meu Lugar Favorito (celular): janela ocupa a tela', pw.width >= 388 && pw.height >= 770, `${pw.width}x${pw.height}`);
+  const phoneLayout = await pm.evaluate(() => {
+    const c = document.querySelector('.window__content');
+    const frame = document.querySelector('.mlf-photo').getBoundingClientRect();
+    return { overflowX: c.scrollWidth > c.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, cols: getComputedStyle(document.querySelector('.mlf-body')).gridTemplateColumns.split(' ').length, ratio: frame.width / frame.height, width: frame.width };
+  });
+  check('Meu Lugar Favorito (celular): uma coluna e sem rolagem horizontal', phoneLayout.cols === 1 && !phoneLayout.overflowX && !phoneLayout.page, JSON.stringify(phoneLayout));
+  check('Meu Lugar Favorito (celular): a foto mantém a proporção 4:3', Math.abs(phoneLayout.ratio - 4 / 3) < 0.02, phoneLayout.ratio.toFixed(2));
+  await pm.locator('.mlf-save').scrollIntoViewIfNeeded();
+  const saveBox = await pm.locator('.mlf-save').boundingBox();
+  check('Meu Lugar Favorito (celular): botão fácil de tocar', saveBox.height >= 44, `${saveBox.width}x${saveBox.height}`);
+  await pm.screenshot({ path: `${OUT}24-mlf-phone-album.png` });
+  await pm.tap('.mlf-save');
+  await pm.waitForSelector('.mlf-bubble.is-shown', { state: 'visible', timeout: 6000 });
+  await pm.waitForTimeout(500);
+  await pm.screenshot({ path: `${OUT}25-mlf-phone-guardada.png` });
+  check('Meu Lugar Favorito (celular): guardar funciona ao toque', (await pm.textContent('.mlf-shelf__count')) === '1 lembrança guardada');
+  await mlfPhone.close();
   check('sem erros no console', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();

@@ -64,3 +64,7 @@ Para guardar progresso: `ctx.services.storage.app('mood').set('chave', valor)`.
 - **Única dependência de runtime:** `@fontsource/pixelify-sans` (fonte empacotada, sem requisição externa).
 - **Celular:** layout próprio (tela inicial com relógio e grade de 3 colunas, janelas em tela cheia, barra de tarefas com ícones).
 - **Acessibilidade:** foco visível, navegação por teclado, `prefers-reduced-motion` e opção nas Configurações.
+
+## App 01: Meu Lugar Favorito
+
+Código em src/apps/meu-lugar-favorito/. Textos e foto ficam em data.ts (MEMORY); a foto vai em public/memories/ (veja o LEIA-ME.txt de lá). Enquanto provisional for true, o app mostra o selo de conteúdo provisório. As lembranças guardadas ficam no localStorage.

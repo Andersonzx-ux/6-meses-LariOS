@@ -1,0 +1,13 @@
+Meu Lugar Favorito - como personalizar
+
+1. Coloque a foto nesta pasta (ex.: lugar.jpg). Ideal: proporcao 4:3, ate ~1600 px de largura.
+2. Edite src/apps/meu-lugar-favorito/data.ts, objeto MEMORY:
+   - photo: 'lugar.jpg'
+   - place: nome do lugar
+   - date: data (texto livre, ex.: '12 de março de 2026')
+   - description: descricao do lugar
+   - message: mensagem pessoal
+   - provisional: false   (remove o selo "Conteudo provisorio")
+3. Rode "npm run build". O caminho da foto respeita a base do GitHub Pages.
+
+Se o arquivo nao existir, o app mostra o estado vazio em vez de imagem quebrada.
