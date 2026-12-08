@@ -102,7 +102,7 @@ describe('desbloqueio por visitas', () => {
 describe('atalho do Entre Águas', () => {
   it('exige os seis aplicativos do presente e abre em outra guia', () => {
     expect(ENTRE_AGUAS_REQUIRES).toEqual(['meu-lugar-favorito', 'correio', 'dreams', 'mood', 'secret', 'us']);
-    expect(entreAguasApp.href).toBeTruthy();
+    expect(entreAguasApp.href).toBe('https://andersonzx-ux.github.io/entre-aguas/');
     expect(entreAguasApp.status).toBe('available');
     expect(entreAguasApp.mount).toBeUndefined();
   });

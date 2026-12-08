@@ -1043,7 +1043,7 @@ try {
   await gate.click('.menu-item[data-app-id="entre-aguas"]');
   await gate.waitForTimeout(250);
   const gateOpened = await gate.evaluate(() => window.__opened);
-  check('Entre Águas: depois dos seis apps, abre em outra guia', gateOpened.length === 1 && gateOpened[0][1] === '_blank', JSON.stringify(gateOpened));
+  check('Entre Águas: depois dos seis apps, abre em outra guia', gateOpened.length === 1 && gateOpened[0][1] === '_blank' && gateOpened[0][0] === 'https://andersonzx-ux.github.io/entre-aguas/', JSON.stringify(gateOpened));
   await gate.screenshot({ path: `${OUT}112-us-todos-abertos.png` });
   await gateCtx.close();
   /* ------------------------------ Entre Águas ------------------------------ */
@@ -1079,7 +1079,7 @@ try {
   await ea.dblclick(eaIcon);
   await ea.waitForTimeout(200);
   const opened = await ea.evaluate(() => window.__opened);
-  check('Entre Águas: liberado, abre em outra guia (noopener)', opened.length === 1 && opened[0][1] === '_blank' && opened[0][2] === 'noopener' && /EntreAguas/.test(opened[0][0]), JSON.stringify(opened));
+  check('Entre Águas: liberado, abre em outra guia (noopener)', opened.length === 1 && opened[0][1] === '_blank' && opened[0][2] === 'noopener' && opened[0][0] === 'https://andersonzx-ux.github.io/entre-aguas/', JSON.stringify(opened));
   await ea.screenshot({ path: `${OUT}30-entre-aguas-liberado.png` });
   await eaCtx.close();
   check('sem erros no console', errors.length === 0, errors.join(' | '));
