@@ -109,9 +109,10 @@ try {
   check('menu iniciar abre', await page.locator('.start-menu').isVisible());
   check('menu lista os aplicativos + sistema', (await page.locator('.menu-item').count()) === 11);
   await page.screenshot({ path: `${OUT}05-start-menu.png` });
-  await page.click('.menu-item[data-app-id="us"]');
+  check('menu: nenhum aplicativo aparece como "em breve"', (await page.locator('.menu-item__tag:has-text("Em breve")').count()) === 0);
+  await page.click('.menu-item[data-app-id="about"]');
   check('menu fecha ao escolher', !(await page.locator('.start-menu').isVisible()));
-  check('app planejado só avisa', (await page.locator('.window[data-app="us"]').count()) === 0 && (await page.locator('.toast').count()) >= 1);
+  check('app abre pelo menu iniciar', (await page.locator('.window[data-app="about"]').count()) === 1);
   await page.click('.start-button');
   await page.keyboard.press('Escape');
   check('Esc fecha o menu', !(await page.locator('.start-menu').isVisible()));
@@ -274,8 +275,8 @@ try {
   // O resto do sistema continua intacto.
   await app.click('.start-button');
   check('Meu Lugar Favorito: aparece no menu iniciar sem "Em breve"', (await app.locator('.menu-item[data-app-id="meu-lugar-favorito"] .menu-item__tag').count()) === 0);
-  await app.click('.menu-item[data-app-id="us"]');
-  check('Os outros apps continuam "em breve"', (await app.locator('.window[data-app="us"]').count()) === 0 && (await app.locator('.toast').count()) >= 1);
+  check('Nenhum aplicativo aparece como "em breve" no menu', (await app.locator('.menu-item__tag:has-text("Em breve")').count()) === 0);
+  await app.keyboard.press('Escape');
   await app.dblclick('.desk-icon[data-app-id="settings"]');
   check('Configurações continua abrindo', await app.locator('.window[data-app="settings"]').isVisible());
   await mlfCtx.close();
@@ -876,6 +877,175 @@ try {
   await sp.tap('.sec-hidden--heart');
   check('Secret (celular): escondidinho funciona ao toque', (await sp.textContent('.sec-whisper')).includes('escondidinho'));
   await secPhone.close();
+  /* ------------------------------------ Us ------------------------------------ */
+  const usCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const us = await usCtx.newPage();
+  watch(us);
+  await us.goto(APP_URL);
+  await waitBoot(us);
+  await us.waitForTimeout(400);
+  const usWin = '.window[data-app="us"]';
+  await us.dblclick('.desk-icon[data-app-id="us"]');
+  await us.waitForSelector(`${usWin} .us-intro`, { state: 'visible' });
+  await us.waitForTimeout(4600);
+  await us.screenshot({ path: `${OUT}100-us-intro.png` });
+  check('Us: o ícone abre a janela com o título certo', (await us.textContent(`${usWin} .window__title`)) === 'Us');
+  check('Us: botão na barra de tarefas', (await us.locator('.task', { hasText: 'Us' }).count()) === 1);
+  check('Us: introdução com os textos combinados', (await us.textContent('.us-intro')).includes('Preparei este cantinho para guardar um pouquinho da nossa história.') && (await us.textContent('.us-intro')).includes('Pode entrar. Esse pedacinho do mundo é nosso.'));
+  await us.click('.us-intro__open');
+  await us.waitForSelector('.us-cover', { state: 'visible' });
+  await us.waitForTimeout(700);
+  await us.screenshot({ path: `${OUT}101-us-capa.png` });
+  check('Us: capa com US, "Nossa história." e "Seis meses de nós."', (await us.textContent('.us-cover__title')) === 'US' && (await us.textContent('.us-cover__subtitle')) === 'Nossa história.' && (await us.textContent('.us-cover__tagline')) === 'Seis meses de nós.');
+  check('Us: sem foto, a capa mostra uma ilustração em pixel art (nada quebrado)', (await us.locator('.us-cover img').count()) === 0 && (await us.locator('.us-cover__art svg').count()) === 1);
+
+  await us.click('.us-next');
+  await us.waitForSelector('.us-entry');
+  await us.waitForTimeout(700);
+  await us.screenshot({ path: `${OUT}102-us-cap1.png` });
+  check('Us: capítulo 1 com título, data do início do namoro e indicador', (await us.textContent('.us-entry__title')) === 'Onde tudo começou' && (await us.textContent('.us-entry__date')) === '12 de junho de 2026 (Início do namoro)' && (await us.textContent('.us-progress__label')) === 'Capítulo 1 de 7');
+  check('Us: sem foto o capítulo mostra o espaço reservado em pixel art', (await us.locator('.us-entry img').count()) === 0 && (await us.locator('.us-photo.is-empty svg').count()) === 1 && (await us.locator('.us-slots').count()) === 1);
+  check('Us: sem rolagem horizontal no desktop', await us.evaluate(() => { const c = document.querySelector('.window__content'); return c.scrollWidth <= c.clientWidth + 1; }));
+
+  await us.click('.us-next');
+  await us.waitForSelector('.us-entry.is-turning-next', { state: 'attached', timeout: 2000 });
+  await us.waitForTimeout(120);
+  await us.screenshot({ path: `${OUT}103-us-folheando.png` });
+  await us.waitForTimeout(600);
+  check('Us: folhear mostra o próximo capítulo e atualiza o indicador', (await us.textContent('.us-entry__title')) === 'Nosso primeiro mês' && (await us.textContent('.us-progress__label')) === 'Capítulo 2 de 7' && (await us.textContent('.us-entry__date')) === '12 de julho de 2026');
+  await us.click('.us-prev');
+  await us.waitForSelector('.us-entry.is-turning-prev', { state: 'attached', timeout: 2000 });
+  check('Us: voltar mostra o capítulo anterior', (await us.textContent('.us-entry__title')) === 'Onde tudo começou');
+  await us.keyboard.press('ArrowRight');
+  await us.waitForTimeout(100);
+  check('Us: seta do teclado também folheia', (await us.textContent('.us-entry__title')) === 'Nosso primeiro mês');
+  const expected = ['Dois meses de nós', 'Três meses de nós', 'Quatro meses de nós', 'Cinco meses de nós', 'Seis meses de nós'];
+  for (const title of expected) {
+    await us.click('.us-next');
+    await us.waitForTimeout(150);
+    check(`Us: capítulo "${title}" abre`, (await us.textContent('.us-entry__title')) === title);
+  }
+  await us.waitForTimeout(2000);
+  await us.screenshot({ path: `${OUT}104-us-seis-meses.png` });
+  check('Us: o capítulo dos seis meses é especial, com a data exata e a retrospectiva', (await us.locator('.us-entry--special').count()) === 1 && (await us.textContent('.us-entry__date')) === '12 de dezembro de 2026 (Seis meses)' && (await us.locator('.us-retro__item').count()) === 6);
+  check('Us: a mensagem de seis meses está completa', (await us.textContent('.us-message')).includes('Feliz seis meses para nós, meu amor.'));
+  await us.click('.us-retro__item[data-entry-id="cap-3"]');
+  await us.waitForTimeout(150);
+  check('Us: a retrospectiva leva de volta a um capítulo', (await us.textContent('.us-entry__title')) === 'Dois meses de nós');
+  await us.click('.us-link__open');
+  await us.waitForSelector('.window[data-app="meu-lugar-favorito"]', { state: 'visible', timeout: 3000 });
+  check('Us: a ligação com outro app abre o app, sem fechar o Us', (await us.locator(usWin).count()) === 1);
+  await us.click('.window[data-app="meu-lugar-favorito"] .window__btn--close, .window[data-app="meu-lugar-favorito"] [aria-label="Fechar"]');
+
+  await us.click('.us-index-btn');
+  await us.waitForSelector('.us-index');
+  await us.waitForTimeout(500);
+  await us.screenshot({ path: `${OUT}105-us-indice.png` });
+  check('Us: índice com os sete capítulos e o espaço dos momentos especiais', (await us.locator('.us-index__item').count()) === 7 && (await us.locator('.us-index__empty').count()) === 1);
+  await us.click('.us-index__item[data-entry-id="cap-5"]');
+  check('Us: o índice abre o capítulo escolhido', (await us.textContent('.us-entry__title')) === 'Quatro meses de nós');
+
+  await us.click('.us-random');
+  await us.waitForSelector('.us-banner');
+  await us.waitForTimeout(500);
+  await us.screenshot({ path: `${OUT}106-us-aleatoria.png` });
+  check('Us: "Me surpreenda com uma lembrança." abre um registro com a faixa carinhosa', (await us.textContent('.us-banner')).includes('Olha só o que nossa história resolveu lembrar hoje.') && (await us.locator('.us-message').count()) === 1);
+
+  await us.click('.us-index-btn');
+  await us.click('.us-index__item[data-entry-id="cap-7"]');
+  await us.click('.us-next');
+  await us.waitForSelector('.us-end');
+  await us.waitForTimeout(3600);
+  await us.screenshot({ path: `${OUT}107-us-continua.png` });
+  check('Us: "A história continua..." com a mensagem e a próxima página em branco', (await us.textContent('.us-end__title')) === 'A história continua...' && (await us.textContent('.us-end__lines')).includes('Nossa história continua sendo escrita, um dia de cada vez.') && (await us.locator('.us-sheet__paper > svg').count()) === 1);
+  check('Us: o final fecha com a frase de seis meses', (await us.textContent('.us-end__final')).startsWith('Seis meses já fazem parte da nossa história.'));
+  await us.click('.us-end__cover');
+  await us.waitForSelector('.us-cover');
+  const usKeys = await us.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(':us:')));
+  check('Us: só guarda no navegador que a introdução foi vista', usKeys.length === 1 && usKeys[0] === 'larios:app:us:introVista', usKeys.join(','));
+  await us.click('.us-next');
+  await us.click('.us-index-btn');
+  await us.keyboard.press('Escape');
+  await us.waitForSelector('.us-entry');
+  check('Us: Esc fecha o índice e volta à página', (await us.textContent('.us-entry__title')) === 'Onde tudo começou');
+  for (let i = 0; i < 7; i++) { await us.click('.us-next'); await us.waitForTimeout(60); }
+  await us.click('.us-end__desktop');
+  await us.waitForTimeout(400);
+  check('Us: "Voltar ao desktop" fecha a janela', (await us.locator(usWin).count()) === 0 && (await us.locator('.desktop').isVisible()));
+  await usCtx.close();
+
+  const usPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const up = await usPhone.newPage();
+  watch(up);
+  await up.goto(APP_URL);
+  await waitBoot(up);
+  await up.waitForTimeout(400);
+  await up.tap('.desk-icon[data-app-id="us"]');
+  await up.waitForSelector('.us-intro', { state: 'visible' });
+  await up.waitForTimeout(4600);
+  await up.screenshot({ path: `${OUT}108-us-celular-intro.png` });
+  await up.tap('.us-intro__open');
+  await up.waitForSelector('.us-cover');
+  await up.waitForTimeout(700);
+  const phoneFit = async (selector) => up.evaluate((sel) => {
+    const c = document.querySelector('.window__content');
+    const box = document.querySelector(sel).getBoundingClientRect();
+    const buttons = [...document.querySelectorAll('.us-bar .btn:not(.btn--small), .us-bar .us-prev, .us-bar .us-next')].map((b) => b.getBoundingClientRect().height);
+    return { overflowX: c.scrollWidth > c.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, inside: box.left >= 0 && box.right <= innerWidth, minBtn: buttons.length ? Math.min(...buttons) : 99 };
+  }, selector);
+  const coverFit = await phoneFit('.us-cover');
+  check('Us (celular): capa dentro da tela, sem rolagem horizontal e botões de 44px', !coverFit.overflowX && !coverFit.page && coverFit.inside && coverFit.minBtn >= 44, JSON.stringify(coverFit));
+  await up.screenshot({ path: `${OUT}109-us-celular-capa.png` });
+  await up.tap('.us-next');
+  await up.waitForSelector('.us-entry');
+  await up.waitForTimeout(700);
+  const entryFit = await phoneFit('.us-entry');
+  check('Us (celular): capítulo dentro da tela, uma coluna e foto com proporção 4:3 ou espaço reservado', !entryFit.overflowX && !entryFit.page && entryFit.inside && entryFit.minBtn >= 44, JSON.stringify(entryFit));
+  await up.screenshot({ path: `${OUT}110-us-celular-cap1.png` });
+  for (let i = 0; i < 6; i++) { await up.tap('.us-next'); await up.waitForTimeout(150); }
+  await up.waitForTimeout(1500);
+  const specialFit = await phoneFit('.us-entry');
+  check('Us (celular): capítulo dos seis meses cabe na tela', (await up.locator('.us-entry--special').count()) === 1 && !specialFit.overflowX && !specialFit.page && specialFit.inside, JSON.stringify(specialFit));
+  await up.screenshot({ path: `${OUT}111-us-celular-seis.png` });
+  await up.tap('.us-random');
+  await up.waitForSelector('.us-banner');
+  check('Us (celular): a lembrança aleatória funciona ao toque', (await up.locator('.us-banner').count()) === 1);
+  await up.tap('.us-index-btn');
+  await up.waitForSelector('.us-index');
+  const indexFit = await phoneFit('.us-index');
+  check('Us (celular): índice sem rolagem horizontal', !indexFit.overflowX && !indexFit.page && indexFit.inside, JSON.stringify(indexFit));
+  await usPhone.close();
+
+  /* O Entre Águas só libera depois de abrir os seis aplicativos do presente (fluxo real, sem atalhos). */
+  const gateCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await gateCtx.addInitScript(() => {
+    window.__opened = [];
+    window.open = (...args) => {
+      window.__opened.push(args);
+      return null;
+    };
+  });
+  const gate = await gateCtx.newPage();
+  watch(gate);
+  await gate.goto(APP_URL);
+  await waitBoot(gate);
+  await gate.waitForTimeout(400);
+  check('Entre Águas: começa bloqueado', (await gate.locator('.desk-icon[data-app-id="entre-aguas"].is-locked').count()) === 1);
+  const six = ['meu-lugar-favorito', 'correio', 'dreams', 'mood', 'secret', 'us'];
+  for (let i = 0; i < six.length; i++) {
+    await gate.click('.start-button');
+    await gate.click(`.menu-item[data-app-id="${six[i]}"]`);
+    await gate.waitForTimeout(250);
+    const locked = (await gate.locator('.desk-icon[data-app-id="entre-aguas"].is-locked').count()) === 1;
+    check(`Entre Águas: ${i < 5 ? 'continua bloqueado' : 'libera'} depois de abrir ${six[i]} (${i + 1} de 6)`, i < 5 ? locked : !locked);
+  }
+  await gate.click('.start-button');
+  await gate.click('.menu-item[data-app-id="entre-aguas"]');
+  await gate.waitForTimeout(250);
+  const gateOpened = await gate.evaluate(() => window.__opened);
+  check('Entre Águas: depois dos seis apps, abre em outra guia', gateOpened.length === 1 && gateOpened[0][1] === '_blank', JSON.stringify(gateOpened));
+  await gate.screenshot({ path: `${OUT}112-us-todos-abertos.png` });
+  await gateCtx.close();
   /* ------------------------------ Entre Águas ------------------------------ */
   const eaCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await eaCtx.addInitScript(() => {

@@ -9,6 +9,7 @@ import { meuLugarFavoritoApp } from './meu-lugar-favorito/MeuLugarFavoritoApp';
 import { PLANNED_APPS } from './planned';
 import { secretApp } from './secret/SecretApp';
 import { settingsApp } from './settings/SettingsApp';
+import { usApp } from './us/UsApp';
 import { windowLabApp } from './window-lab/WindowLabApp';
 
 /** Ordem importa: define a ordem dos ícones e do menu. */
@@ -18,6 +19,7 @@ export const BUILT_IN_APPS: readonly AppDefinition[] = [
   dreamsApp,
   moodApp,
   secretApp,
+  usApp,
   ...PLANNED_APPS,
   entreAguasApp,
   aboutApp,

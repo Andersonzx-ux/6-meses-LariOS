@@ -1,0 +1,13 @@
+Us - como colocar as fotos
+
+1. Coloque as fotos nesta pasta (ex.: primeiro-passeio.jpg). Ideal: proporcao 4:3, ate ~1600 px de largura.
+2. Edite src/apps/us/data.ts:
+   - Foto da capa: COVER_PHOTO = { src: 'us/capa.jpg', alt: 'Descricao da foto' }
+   - Fotos de um capitulo (campo "photos"):
+       photos: [{ src: 'us/primeiro-passeio.jpg', alt: 'Descricao', caption: 'Legenda', date: '2026-07-04', note: 'Uma mensagenzinha' }]
+   - Momentos avulsos (passeios, primeiras vezes, risadas...): acrescente em MOMENTS.
+3. Preencha tambem "description" (o que aconteceu) e "personal" (uma mensagem so sua) nos capitulos.
+4. Quando tudo estiver pronto, mude PROVISIONAL para false (some o selo e os espacos reservados).
+
+Se o arquivo de uma foto nao existir, o album mostra o desenho de polaroid em vez de uma imagem quebrada.
+As datas dos capitulos mensais sao calculadas a partir de RELATIONSHIP_START; para outra data, preencha "date" no capitulo.

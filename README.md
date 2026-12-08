@@ -90,3 +90,7 @@ Código em src/apps/mood/. Todas as mensagens ficam em `src/apps/mood/data.ts`: 
 ## App 05: Secret
 
 Código em src/apps/secret/. Os segredos, o texto final e as mensagens dos escondidinhos ficam em `src/apps/secret/data.ts`. Os espaços reservados (`personal` nos segredos 01 e 02, e a surpresa do segredo 04, com foto em public/secret/) esperam conteúdo real; mude `PROVISIONAL` para `false` quando estiverem prontos. Não mude os `id` depois de publicar: o progresso de descoberta fica no navegador (`larios:app:secret:descobertos`).
+
+## App 06: Us
+
+Código em src/apps/us/. Todo o álbum fica em `src/apps/us/data.ts`: `RELATIONSHIP_START` (a data de início do namoro, 12/06/2026), os sete `CHAPTERS`, os `MOMENTS` avulsos (começa vazio), a foto da capa e os textos. As datas dos capítulos mensais são **calculadas** a partir do início do namoro (sempre no mesmo dia do mês); para usar outra data, preencha `date` no capítulo. Fotos vão em public/us/ e entram em `photos`. Enquanto `PROVISIONAL` for true, os espaços reservados aparecem; mude para `false` quando tudo estiver preenchido. Não mude os `id` depois de publicar. O único dado salvo no navegador é que a introdução já foi vista.

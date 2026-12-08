@@ -6,13 +6,4 @@ import type { AppDefinition } from '../types';
  * Para implementar um deles, troque `status` por 'available' e adicione `mount`.
  */
 export const PLANNED_APPS: readonly AppDefinition[] = [
-  {
-    id: 'us',
-    title: 'Us',
-    description: 'A nossa história.',
-    icon: 'us',
-    status: 'planned',
-    desktop: true,
-    menu: 'apps',
-  },
 ];
