@@ -205,9 +205,20 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 25%;
   transition: transform 0.3s ease;
 }
 
+.mlf-photo__img.is-changing {
+  animation: mlf-photo-in 0.45s steps(4);
+}
+
+@keyframes mlf-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
 .mlf-photo:hover .mlf-photo__img {
   transform: scale(1.04);
 }
@@ -432,6 +443,29 @@
   box-shadow: 0 0 0 1px var(--black);
 }
 
+.mlf-slot__open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.mlf-slot__open:hover .mlf-slot__img,
+.mlf-slot__open:focus-visible .mlf-slot__img {
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+.mlf-slot__open:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 3px;
+}
 .mlf-slot__heart {
   display: grid;
   place-items: center;

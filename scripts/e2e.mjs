@@ -216,15 +216,15 @@ try {
   check('Meu Lugar Favorito: botão na barra de tarefas', (await app.locator('.task', { hasText: 'Meu Lugar Favorito' }).count()) === 1);
   await app.waitForSelector('.mlf-intro');
   await app.waitForTimeout(1900);
-  check('Meu Lugar Favorito: introdução com as três frases', (await app.locator('.mlf-intro__line').count()) === 3 && (await app.textContent('.mlf-intro')).includes('inesquecíveis simplesmente porque estivemos juntos'));
+  check('Meu Lugar Favorito: introdução com as três frases', (await app.locator('.mlf-intro__line').count()) === 3 && (await app.textContent('.mlf-intro')).includes('ele é uma pessoa: você'));
   await app.screenshot({ path: `${OUT}20-mlf-intro.png` });
   const mlfStart = Date.now();
   await app.waitForSelector('.mlf-album', { timeout: 12000 });
   check('Meu Lugar Favorito: a introdução avança sozinha, sem demorar', Date.now() - mlfStart < 8000, `${Date.now() - mlfStart}ms depois da leitura`);
   await app.waitForTimeout(900);
-  check('Meu Lugar Favorito: título, etiqueta e subtítulo', (await app.textContent('.mlf-title')) === 'Meu Lugar Favorito' && (await app.textContent('.mlf-tag')) === 'Nossa lembrança' && (await app.textContent('.mlf-subtitle')) === 'Um cantinho só nosso.');
-  check('Meu Lugar Favorito: estado vazio bonito (sem foto)', (await app.locator('.mlf-empty').isVisible()) && (await app.locator('.mlf-corner').count()) === 4);
-  check('Meu Lugar Favorito: conteúdo provisório identificado', await app.locator('.mlf-provisional').isVisible());
+  check('Meu Lugar Favorito: título, etiqueta e subtítulo', (await app.textContent('.mlf-title')) === 'Meu Lugar Favorito' && (await app.textContent('.mlf-tag')) === 'Nossa lembrança' && (await app.textContent('.mlf-subtitle')) === 'O lugar onde eu sempre quero estar.');
+  check('Meu Lugar Favorito: foto exibida com os quatro cantos', (await app.locator('.mlf-photo__img').isVisible()) && (await app.locator('.mlf-corner').count()) === 4 && (await app.locator('.mlf-photo__img').evaluate((i) => i.complete && i.naturalWidth > 0)));
+  check('Meu Lugar Favorito: sem selo de provisório', (await app.locator('.mlf-provisional').count()) === 0);
   check('Meu Lugar Favorito: local, data, descrição e mensagem', (await app.locator('.mlf-facts dd').count()) === 2 && (await app.locator('.mlf-note p').textContent()).length > 5 && (await app.locator('.mlf-description').textContent()).length > 5);
   const wide = await app.evaluate(() => { const c = document.querySelector('.window__content'); const body = document.querySelector('.mlf-body'); return { overflowX: c.scrollWidth > c.clientWidth + 1, cols: getComputedStyle(body).gridTemplateColumns.split(' ').length }; });
   check('Meu Lugar Favorito: duas colunas no computador, sem rolagem horizontal', wide.cols === 2 && !wide.overflowX, JSON.stringify(wide));
@@ -234,9 +234,15 @@ try {
   check('Meu Lugar Favorito: a estante começa vazia', (await app.textContent('.mlf-shelf__count')) === 'Nenhuma lembrança guardada ainda.');
   await app.click('.mlf-save');
   await app.waitForSelector('.mlf-bubble.is-shown', { state: 'visible', timeout: 6000 });
-  check('Meu Lugar Favorito: mensagem de carinho ao guardar', (await app.textContent('.mlf-bubble')) === 'Que a gente ainda tenha muitos lugares para chamar de nossos.');
+  check('Meu Lugar Favorito: mensagem de carinho ao guardar', (await app.textContent('.mlf-bubble')) === 'Que eu continue voltando para você todos os dias.');
   check('Meu Lugar Favorito: a estante ganha a lembrança', (await app.textContent('.mlf-shelf__count')) === '1 lembrança guardada' && (await app.locator('.mlf-slot.is-filled').count()) === 1);
   check('Meu Lugar Favorito: o botão volta a funcionar', await app.locator('.mlf-save').isEnabled());
+  await app.waitForTimeout(700);
+  await app.click('.mlf-slot__open');
+  await app.waitForSelector('.mlf-lightbox[open]', { timeout: 4000 });
+  check('Meu Lugar Favorito: tocar na foto da estante amplia', (await app.locator('.mlf-lightbox__img').evaluate((i) => i.complete && i.naturalWidth > 0)));
+  await app.click('.mlf-lightbox__close');
+  check('Meu Lugar Favorito: a foto ampliada fecha', (await app.locator('.mlf-lightbox[open]').count()) === 0);
   await app.waitForTimeout(700);
   await app.screenshot({ path: `${OUT}22-mlf-guardada.png` });
   await app.click('.mlf-save');
@@ -327,7 +333,7 @@ try {
   check('Correio: o ícone abre a janela com o título certo', (await cor.textContent(`${corWin} .window__title`)) === 'Correio');
   check('Correio: botão na barra de tarefas', (await cor.locator('.task', { hasText: 'Correio' }).count()) === 1);
   check('Correio: apresentação e subtítulo', (await cor.textContent('.cor-box')).includes('Oi, meu amor.') && (await cor.textContent('.cor-subtitle')) === 'Mensagens guardadas com carinho.');
-  check('Correio: seis envelopes, todos novos e sem mostrar o texto das cartas', (await cor.locator('.cor-card.is-new').count()) === 6 && !(await cor.textContent('.cor-box')).includes('abraço que faz o resto do mundo'));
+  check('Correio: seis envelopes, todos novos e sem mostrar o texto das cartas', (await cor.locator('.cor-card.is-new').count()) === 6 && !(await cor.textContent('.cor-box')).includes('abraço bem apertado, encher você de beijinhos'));
   check('Correio: cada envelope tem seu desenho', (await cor.locator('.cor-card svg').count()) === 6);
   await cor.waitForTimeout(600);
   await cor.screenshot({ path: `${OUT}40-correio-caixa.png` });
@@ -342,8 +348,8 @@ try {
   await cor.waitForSelector('.cor-paper:not(.is-unfolding):not(.is-folded)', { timeout: 4000 });
   await cor.waitForTimeout(300);
   await cor.screenshot({ path: `${OUT}43-correio-carta.png` });
-  check('Correio: a carta abre com título e texto', (await cor.textContent('.cor-letter__title')) === 'Para quando sentir saudade' && (await cor.textContent('.cor-letter__body')).includes('abraço que faz o resto do mundo'));
-  check('Correio: assinatura no final da carta', (await cor.textContent('.cor-signature__closing')) === 'Com saudade e carinho,');
+  check('Correio: a carta abre com título e texto', (await cor.textContent('.cor-letter__title')) === 'Para quando sentir saudade' && (await cor.textContent('.cor-letter__body')).includes('abraço bem apertado, encher você de beijinhos'));
+  check('Correio: assinatura no final da carta', (await cor.textContent('.cor-signature__closing')) === 'Com amor, do seu menino.');
   check('Correio: botões de ação visíveis após abrir', await cor.locator('.cor-fav').isVisible() && await cor.locator('.cor-close').isVisible());
 
   await cor.click('.cor-fav');
@@ -610,7 +616,7 @@ try {
   check('Mood: o ícone abre a janela com o título certo', (await mood.textContent(`${moodWin} .window__title`)) === 'Mood');
   check('Mood: botão na barra de tarefas', (await mood.locator('.task', { hasText: 'Mood' }).count()) === 1);
   check('Mood: abertura com os textos combinados', (await mood.textContent('.mood-intro')).includes('Oi, meu amor! ❤️') && (await mood.textContent('.mood-intro')).includes('Como está esse coração hoje?') && (await mood.textContent('.mood-subtitle')) === 'Como você está hoje?');
-  check('Mood: oito sentimentos, cada um com seu personagem', (await mood.locator('.mood-card').count()) === 8 && (await mood.locator('.mood-card .mood-char svg').count()) === 8);
+  check('Mood: sete sentimentos, cada um com seu personagem, sem o Quietinha', (await mood.locator('.mood-card').count()) === 7 && (await mood.locator('.mood-card .mood-char svg').count()) === 7 && (await mood.locator('.mood-card[data-feeling-id="quietinha"]').count()) === 0);
   await mood.screenshot({ path: `${OUT}70-mood-escolha.png` });
 
   await mood.click('.mood-card[data-feeling-id="tristinha"]');
@@ -640,13 +646,13 @@ try {
 
   await mood.click('.mood-another');
   await mood.waitForSelector('.mood-choose');
-  check('Mood: dá para escolher outro sentimento (e o foco volta ao cartão)', (await mood.locator('.mood-card').count()) === 8 && (await mood.evaluate(() => document.activeElement?.dataset?.feelingId)) === 'tristinha');
+  check('Mood: dá para escolher outro sentimento (e o foco volta ao cartão)', (await mood.locator('.mood-card').count()) === 7 && (await mood.evaluate(() => document.activeElement?.dataset?.feelingId)) === 'tristinha');
   await mood.click('.mood-choose .mood-surprise');
   check('Mood: a surpresinha também existe na tela de escolha', (await mood.textContent('.mood-note__label')) === 'Surpresinha');
 
-  const feelingNames = ['Feliz', 'Apaixonada', 'Com saudade', 'Cansadinha', 'Tristinha', 'Ansiosa', 'Precisando de carinho', 'Quietinha'];
-  const feelingIds = ['feliz', 'apaixonada', 'saudade', 'cansadinha', 'tristinha', 'ansiosa', 'carinho', 'quietinha'];
-  for (let i = 0; i < 8; i++) {
+  const feelingNames = ['Feliz', 'Apaixonada', 'Com saudade', 'Cansadinha', 'Tristinha', 'Ansiosa', 'Precisando de carinho'];
+  const feelingIds = ['feliz', 'apaixonada', 'saudade', 'cansadinha', 'tristinha', 'ansiosa', 'carinho'];
+  for (let i = 0; i < feelingIds.length; i++) {
     await mood.click(`.mood-card[data-feeling-id="${feelingIds[i]}"]`);
     await mood.waitForSelector('.mood-response', { state: 'visible', timeout: 3000 });
     const name = await mood.textContent('.mood-response__name');
@@ -655,10 +661,6 @@ try {
     if (i === 6) {
       await mood.waitForTimeout(5000);
       await mood.screenshot({ path: `${OUT}75-mood-carinho.png` });
-    }
-    if (i === 7) {
-      await mood.waitForTimeout(4000);
-      await mood.screenshot({ path: `${OUT}76-mood-quietinha.png` });
     }
     await mood.keyboard.press('Escape');
     await mood.waitForSelector('.mood-choose');
@@ -787,7 +789,7 @@ try {
 
   await sec.click('.sec-obj[data-secret-id="surpresa"]');
   await sec.waitForSelector('.sec-actions:not(.is-waiting)', { timeout: 8000 });
-  check('Secret: a surpresa mostra o espaço reservado para o conteúdo', (await sec.textContent('.sec-slot__title')) === 'Aqui entra a surpresa');
+  check('Secret: a surpresa mostra a foto e a mensagem', (await sec.locator('.sec-photo__img').evaluate((i) => i.complete && i.naturalWidth > 0)) && (await sec.textContent('.sec-lines')).includes('Você é o meu lugar favorito.'));
   await sec.screenshot({ path: `${OUT}86-secret-surpresa.png` });
   await sec.click('.sec-another');
   await sec.waitForSelector('.sec-reveal .sec-badge');
@@ -904,7 +906,7 @@ try {
   await us.waitForTimeout(700);
   await us.screenshot({ path: `${OUT}102-us-cap1.png` });
   check('Us: capítulo 1 com título, data do início do namoro e indicador', (await us.textContent('.us-entry__title')) === 'Onde tudo começou' && (await us.textContent('.us-entry__date')) === '12 de junho de 2026 (Início do namoro)' && (await us.textContent('.us-progress__label')) === 'Capítulo 1 de 7');
-  check('Us: sem foto o capítulo mostra o espaço reservado em pixel art', (await us.locator('.us-entry img').count()) === 0 && (await us.locator('.us-photo.is-empty svg').count()) === 1 && (await us.locator('.us-slots').count()) === 1);
+  check('Us: o capítulo 1 mostra a foto do mês, sem espaços reservados', (await us.locator('.us-entry .us-photo__img').evaluate((i) => i.complete && i.naturalWidth > 0 && i.getAttribute('src').endsWith('us/cap-1.jpg'))) && (await us.locator('.us-slots').count()) === 0 && (await us.locator('.us-provisional').count()) === 0);
   check('Us: sem rolagem horizontal no desktop', await us.evaluate(() => { const c = document.querySelector('.window__content'); return c.scrollWidth <= c.clientWidth + 1; }));
 
   await us.click('.us-next');

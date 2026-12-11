@@ -151,23 +151,6 @@ export const FEELINGS: readonly Feeling[] = [
       'Se eu pudesse, passava o dia inteiro te fazendo cafuné.',
     ],
   },
-  {
-    id: 'quietinha',
-    name: 'Quietinha',
-    description: 'Só querendo ficar no próprio cantinho.',
-    face: 'quiet',
-    animation: 'window',
-    message: [
-      'Então vamos deixar o mundo um pouquinho mais silencioso, meu amor.',
-      'Você não precisa conversar, explicar nada ou fazer alguma coisa só para agradar alguém.',
-      'Pode ficar no seu cantinho, descansar e aproveitar seu tempo.',
-      'Só queria deixar um lembrete: mesmo nos momentos mais quietinhos, você continua sendo muito especial para mim.',
-    ],
-    extras: [
-      'Fica o tempo que quiser no seu cantinho. Eu respeito o seu silêncio e continuo aqui.',
-      'Não precisa responder nada. Só quero que você saiba que estou torcendo por você.',
-    ],
-  },
 ];
 
 /** Respostas curtas de "Preciso de mais carinho." (valem para qualquer sentimento). */

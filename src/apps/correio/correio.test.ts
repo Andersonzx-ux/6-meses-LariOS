@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StorageManager } from '../../core/StorageManager';
 import { PALETTE, type PixelGrid } from '../../utils/pixel';
-import { CATEGORY_LABEL, COPY, LETTERS, SENDER_NAME } from './data';
+import { CATEGORY_LABEL, COPY, LETTERS, PROVISIONAL, SENDER_NAME } from './data';
 import { closedEnvelope, ENVELOPE_CLOSED, ENVELOPE_OPEN, envelopeSvg, openEnvelope, STAMP_NAMES } from './envelope';
-import { createLetterView } from './LetterView';
+import { createLetterView, paragraph } from './LetterView';
 import { createMailbox } from './Mailbox';
 import { MailboxStore } from './store';
 
@@ -52,12 +52,25 @@ describe('dados das cartas', () => {
     expect(SENDER_NAME).toBe('');
   });
 
+  it('as cartas são as definitivas, sem selo de provisório', () => {
+    expect(PROVISIONAL).toBe(false);
+  });
+
+  it('trechos entre asteriscos duplos aparecem em negrito, sem mostrar os asteriscos', () => {
+    const p = paragraph('Antes **no meio** depois ❤️');
+    expect(p.textContent).toBe('Antes no meio depois ❤️');
+    expect(p.querySelector('strong')?.textContent).toBe('no meio');
+    expect(paragraph('Sem destaque.').querySelector('strong')).toBeNull();
+    const all = LETTERS.flatMap((letter) => letter.body.map(paragraph));
+    expect(all.some((el) => el.textContent?.includes('**'))).toBe(false);
+  });
   it('textos-base usam as frases combinadas', () => {
     expect(COPY.greeting).toBe('Oi, meu amor.');
     expect(COPY.subtitle).toBe('Mensagens guardadas com carinho.');
     expect(COPY.favoriteMessage).toBe('Essa cartinha agora tem um lugar especial.');
-    expect(LETTERS[0]!.body[0]).toMatch(/^Meu amor, se você está lendo isso porque bateu saudade/);
-    expect(LETTERS[4]!.body.at(-1)).toBe('Às vezes, o motivo é simplesmente você.');
+    expect(LETTERS[0]!.body[1]).toMatch(/^Se você está lendo isso, é porque a saudade bateu/);
+    expect(LETTERS[3]!.signature.closing).toMatch(/^Assinado: seu palhaço particular/);
+    expect(LETTERS[5]!.signature.closing).toBe('Com todo o amor do seu futuro marido.');
   });
 });
 
@@ -140,7 +153,7 @@ describe('caixa de correspondências', () => {
     expect(cards()).toHaveLength(6);
     expect(cards()[0]!.textContent).toContain('Para quando sentir saudade');
     expect(cards()[0]!.textContent).toContain('Quando a distância apertar um pouquinho.');
-    expect(document.body.textContent).not.toContain('abraço que faz o resto do mundo');
+    expect(document.body.textContent).not.toContain('abraço bem apertado, encher você de beijinhos');
   });
 
   it('todas as cartas começam disponíveis e "novas"', () => {
@@ -205,7 +218,7 @@ describe('carta aberta', () => {
     build();
     expect(document.querySelector('.cor-letter__title')?.textContent).toBe('Para quando sentir saudade');
     expect(document.querySelectorAll('.cor-letter__body p')).toHaveLength(LETTERS[0]!.body.length);
-    expect(document.querySelector('.cor-signature__closing')?.textContent).toBe('Com saudade e carinho,');
+    expect(document.querySelector('.cor-signature__closing')?.textContent).toBe('Com amor, do seu menino.');
     expect(document.querySelector('.cor-signature__name')).toBeNull();
   });
 

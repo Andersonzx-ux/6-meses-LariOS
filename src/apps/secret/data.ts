@@ -3,8 +3,8 @@
  * textos dos segredos, espaços pessoais, a surpresa e a mensagem final.
  * Nenhum componente visual precisa mudar.
  *
- * Os textos abaixo são versões iniciais de referência e não contam fatos sobre o casal.
- * Os espaços marcados como `personal` e a surpresa (segredo 04) esperam conteúdo de verdade.
+ * Os trechos pessoais e a surpresa (segredo 04) usam lembranças das cartas do Correio
+ * e as fotos do Meu Lugar Favorito.
  */
 
 /** O desenho do objeto no baú (veja art.ts). */
@@ -38,7 +38,7 @@ export interface Secret {
 }
 
 /** Enquanto for true, o app mostra o selo "Conteúdo provisório" e os espaços reservados. */
-export const PROVISIONAL = true;
+export const PROVISIONAL = false;
 
 export const SECRETS: readonly Secret[] = [
   {
@@ -54,6 +54,7 @@ export const SECRETS: readonly Secret[] = [
     personal: {
       label: 'E tem uma coisa em especial',
       hint: 'Espaço reservado: escreva aqui uma característica real da Lari que você admira.',
+      text: 'Eu amo o seu jeitinho de ser: estressada, risonha, bem inteligente e dedicada a mim e a si mesma. E amo o jeito como você me deixa ser exatamente quem eu sou. Você ri das minhas palhaçadas, entra nas minhas atuações de mudinho e aguenta minhas figurinhas sem contexto sem nunca me fazer sentir bobo por isso. Com você, até a coisa mais sem graça do mundo vira motivo para sorrir.',
     },
   },
   {
@@ -69,6 +70,7 @@ export const SECRETS: readonly Secret[] = [
     personal: {
       label: 'Esse momento',
       hint: 'Espaço reservado: escreva aqui uma lembrança verdadeira do relacionamento.',
+      text: 'Aquele dia em que eu perguntei se eu tinha cara de palhaço e ainda pedi pra você apertar meu nariz. KKKKKKK Pode parecer só uma besteirinha, mas eu guardo esse momento com carinho, porque foi um daqueles em que percebi o quanto amo ser bobo do seu lado. Ah, e o pedido continua de pé: quando a gente estiver juntinho de novo, aperta meu nariz, viu?',
     },
   },
   {
@@ -88,8 +90,13 @@ export const SECRETS: readonly Secret[] = [
     description: 'Tem alguma coisinha especial escondida aqui.',
     kind: 'gift',
     surprise: true,
-    // Coloque aqui a surpresa: uma foto (image), uma mensagem (body) ou as duas.
-    body: [],
+    image: { src: 'memories/album/lembranca-02.jpg', alt: 'Um beijo no rosto, com um fundo verde.' },
+    body: [
+      'Achou! Essa é uma das minhas fotos favoritas da gente.',
+      'Toda vez que eu olho pra ela, só consigo pensar uma coisa:',
+      'Eu amo essa mulher, meu Deus! KKKKK ❤️',
+      'Você é o meu lugar favorito.',
+    ],
   },
   {
     id: 'so-porque-sim',

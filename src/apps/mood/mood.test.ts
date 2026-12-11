@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('dados dos sentimentos', () => {
-  it('tem os oito sentimentos combinados, com nome e descrição', () => {
+  it('tem os sete sentimentos combinados, com nome e descrição', () => {
     expect(FEELINGS.map((feeling) => [feeling.name, feeling.description])).toEqual([
       ['Feliz', 'Hoje o coração está sorrindo.'],
       ['Apaixonada', 'O coração está cheio de amor.'],
@@ -29,9 +29,8 @@ describe('dados dos sentimentos', () => {
       ['Tristinha', 'Hoje não está sendo um dia tão bom.'],
       ['Ansiosa', 'Com a cabeça cheia de pensamentos.'],
       ['Precisando de carinho', 'Solicitação urgente de abraços.'],
-      ['Quietinha', 'Só querendo ficar no próprio cantinho.'],
     ]);
-    expect(new Set(FEELINGS.map((feeling) => feeling.id)).size).toBe(8);
+    expect(new Set(FEELINGS.map((feeling) => feeling.id)).size).toBe(7);
   });
 
   it('cada sentimento tem mensagem própria, rosto e animação existentes', () => {
@@ -44,12 +43,12 @@ describe('dados dos sentimentos', () => {
       const first = feeling.message[0];
       firstLines.add(typeof first === 'string' ? first : first!.list.join());
     }
-    expect(firstLines.size).toBe(8);
+    expect(firstLines.size).toBe(7);
   });
 
-  it('os oito rostos e as oito animações são todos diferentes', () => {
-    expect(new Set(FEELINGS.map((feeling) => feeling.face)).size).toBe(8);
-    expect(new Set(FEELINGS.map((feeling) => feeling.animation)).size).toBe(8);
+  it('os sete rostos e as sete animações são todos diferentes', () => {
+    expect(new Set(FEELINGS.map((feeling) => feeling.face)).size).toBe(7);
+    expect(new Set(FEELINGS.map((feeling) => feeling.animation)).size).toBe(7);
   });
 
   it('usa os textos combinados', () => {
@@ -143,11 +142,11 @@ describe('cartões de sentimentos', () => {
   };
   const cards = () => [...document.querySelectorAll<HTMLButtonElement>('.mood-card')];
 
-  it('mostra a abertura e os oito cartões com personagem, nome e descrição', () => {
+  it('mostra a abertura e os sete cartões com personagem, nome e descrição', () => {
     build();
     expect(document.body.textContent).toContain('Oi, meu amor! ❤️');
     expect(document.body.textContent).toContain('Seja qual for o sentimento, preparei um carinho para você.');
-    expect(cards()).toHaveLength(8);
+    expect(cards()).toHaveLength(7);
     expect(cards()[4]!.textContent).toContain('Tristinha');
     expect(cards()[4]!.textContent).toContain('Hoje não está sendo um dia tão bom.');
     expect(cards()[4]!.getAttribute('aria-label')).toBe('Tristinha. Hoje não está sendo um dia tão bom.');
@@ -289,14 +288,14 @@ describe('o app inteiro e a privacidade', () => {
     expect(moodApp.desktop).toBe(true);
   });
 
-  it('todos os oito sentimentos abrem sua própria resposta e dá para voltar', () => {
+  it('todos os sete sentimentos abrem sua própria resposta e dá para voltar', () => {
     const { root } = mount();
     for (const feeling of FEELINGS) {
       root.querySelector<HTMLButtonElement>(`.mood-card[data-feeling-id="${feeling.id}"]`)!.click();
       expect(root.querySelector('.mood-response__name')?.textContent).toBe(feeling.name);
       expect(root.querySelector('.mood-response')).not.toBeNull();
       root.querySelector<HTMLButtonElement>('.mood-another')!.click();
-      expect(root.querySelectorAll('.mood-card')).toHaveLength(8);
+      expect(root.querySelectorAll('.mood-card')).toHaveLength(7);
       expect(document.activeElement).toBe(root.querySelector(`.mood-card[data-feeling-id="${feeling.id}"]`));
     }
   });

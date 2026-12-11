@@ -34,40 +34,58 @@ export interface MemoryContent {
   message: string;
   /** Ausente: o app mostra um estado vazio bonito no lugar da foto. */
   photo?: MemoryPhoto;
+  /**
+   * Fotos da estante, na ordem em que aparecem ao guardar cada lembrança.
+   * Ausente ou vazio: todas as lembranças usam photo.
+   */
+  album?: readonly MemoryPhoto[];
 }
 
 export const MEMORY: MemoryContent = {
-  provisional: true,
+  provisional: false,
   tag: 'Nossa lembrança',
   title: 'Meu Lugar Favorito',
-  subtitle: 'Um cantinho só nosso.',
-  place: 'Nome do lugar',
-  date: 'Data a preencher',
-  description: 'Aqui entra uma pequena descrição deste lugar: o que ele tem de especial.',
-  message: 'Aqui entra a mensagem pessoal, escrita com carinho.',
-  photo: undefined,
+  subtitle: 'O lugar onde eu sempre quero estar.',
+  place: 'Você',
+  date: 'Sempre',
+  description:
+    'Esse lugar não tem endereço nem aparece em mapa nenhum. É onde o tempo passa mais devagar, onde eu rio sem perceber e onde qualquer dia comum vira um dia bom.',
+  message:
+    'Eu poderia estar em qualquer lugar do mundo e, ainda assim, escolheria estar do seu lado. Você é o meu lugar favorito: onde eu me sinto em paz, em casa e para onde eu quero voltar todos os dias.',
+  photo: { src: 'memories/lugar.jpg', alt: 'Nós dois, juntos e sorrindo, em uma foto tirada à noite.' },
+  album: [
+    { src: 'memories/lugar.jpg', alt: 'Nós dois, juntos e sorrindo, em uma foto tirada à noite.' },
+    { src: 'memories/album/lembranca-01.jpg', alt: 'Nós dois sorrindo, de cabeça encostada, em um lugar com luzes rosadas.' },
+    { src: 'memories/album/lembranca-02.jpg', alt: 'Um beijo no rosto, com um fundo verde.' },
+    { src: 'memories/album/lembranca-03.jpg', alt: 'Um beijo no rosto, dentro de casa.' },
+    { src: 'memories/album/lembranca-04.jpg', alt: 'Nós dois sentados lado a lado, sorrindo, em uma varanda.' },
+    { src: 'memories/album/lembranca-05.jpg', alt: 'Nós dois com camisas amarelas, de cabeça encostada.' },
+    { src: 'memories/album/lembranca-06.jpg', alt: 'Um beijo no rosto, diante de um mural verde de cartazes.' },
+    { src: 'memories/album/lembranca-07.jpg', alt: 'Um beijo no rosto, em uma praça de alimentação.' },
+  ],
 };
 
 /** Introdução: uma frase por linha, reveladas uma a uma. */
 export const INTRO_LINES: readonly string[] = [
   'Existem lugares que são especiais por sua beleza.',
   'Outros, pelo que fazem a gente sentir.',
-  'E existem aqueles que se tornam inesquecíveis simplesmente porque estivemos juntos.',
+  'E existe um que não aparece em mapa nenhum, porque ele é uma pessoa: você.',
 ];
 
 /** Mensagem exibida ao guardar mais uma lembrança. */
-export const SAVE_MESSAGE = 'Que a gente ainda tenha muitos lugares para chamar de nossos.';
+export const SAVE_MESSAGE = 'Que eu continue voltando para você todos os dias.';
 
 /** Textos fixos da interface (separados dos componentes). */
 export const COPY = {
   open: 'Abrir lembrança',
   skipHint: 'Toque para continuar',
   place: 'Lugar',
-  date: 'Data',
+  date: 'Quando',
   messageLabel: 'Mensagem',
   provisional: 'Conteúdo provisório',
   provisionalHint: 'Os textos e a foto deste álbum ainda serão substituídos pelos de verdade.',
   zoom: 'Ampliar a fotografia',
+  zoomSaved: 'Ver a foto da lembrança guardada em',
   close: 'Fechar',
   emptyTitle: 'Aqui vai a nossa foto',
   emptyText: 'A fotografia ainda vai chegar. Quando ela vier, dá para ampliar com um toque.',

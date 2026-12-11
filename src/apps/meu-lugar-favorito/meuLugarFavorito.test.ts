@@ -12,24 +12,24 @@ beforeEach(() => {
   document.body.innerHTML = '';
 });
 
-const withPhoto: MemoryContent = { ...MEMORY, provisional: false, photo: { src: 'memories/teste.jpg', alt: 'Foto de teste' } };
+const withPhoto: MemoryContent = { ...MEMORY, provisional: false, photo: { src: 'memories/teste.jpg', alt: 'Foto de teste' }, album: undefined };
 
 describe('dados do app', () => {
   it('o conteúdo provisório está identificado e não inventa fatos', () => {
-    expect(MEMORY.provisional).toBe(true);
-    expect(MEMORY.photo).toBeUndefined();
+    expect(MEMORY.provisional).toBe(false);
+    expect(MEMORY.photo?.src).toBe('memories/lugar.jpg');
     expect(MEMORY.title).toBe('Meu Lugar Favorito');
-    expect(MEMORY.subtitle).toBe('Um cantinho só nosso.');
+    expect(MEMORY.subtitle).toBe('O lugar onde eu sempre quero estar.');
     expect(MEMORY.tag).toBe('Nossa lembrança');
-    expect(MEMORY.place).toMatch(/nome do lugar/i);
-    expect(MEMORY.date).toMatch(/preencher/i);
+    expect(MEMORY.place).toBe('Você');
+    expect(MEMORY.date).toBe('Sempre');
   });
 
   it('a introdução e a mensagem de guardar usam os textos combinados', () => {
     expect(INTRO_LINES.join(' ')).toBe(
-      'Existem lugares que são especiais por sua beleza. Outros, pelo que fazem a gente sentir. E existem aqueles que se tornam inesquecíveis simplesmente porque estivemos juntos.',
+      'Existem lugares que são especiais por sua beleza. Outros, pelo que fazem a gente sentir. E existe um que não aparece em mapa nenhum, porque ele é uma pessoa: você.',
     );
-    expect(SAVE_MESSAGE).toBe('Que a gente ainda tenha muitos lugares para chamar de nossos.');
+    expect(SAVE_MESSAGE).toBe('Que eu continue voltando para você todos os dias.');
     expect(COPY.save).toBe('Guardar mais uma lembrança');
   });
 
@@ -76,11 +76,12 @@ describe('álbum', () => {
     return { album, storage };
   };
 
-  it('sem foto, mostra um estado vazio bonito e nenhuma janela de ampliação', () => {
-    const { album } = make();
+  it('sem foto, mostra um estado vazio bonito e nada para ampliar', () => {
+    const { album } = make({ ...MEMORY, photo: undefined, album: undefined });
     expect(album.element.querySelector('.mlf-empty')).not.toBeNull();
     expect(album.element.querySelector('.mlf-empty__title')?.textContent).toBe(COPY.emptyTitle);
-    expect(album.element.querySelector('dialog')).toBeNull();
+    expect(album.element.querySelector('dialog')?.hasAttribute('open')).toBe(false);
+    expect(album.element.querySelector('button.mlf-photo')).toBeNull();
     expect(album.element.querySelector('.mlf-photo')?.tagName).toBe('DIV');
   });
 
@@ -92,7 +93,7 @@ describe('álbum', () => {
   });
 
   it('o selo de provisório some quando o conteúdo é de verdade', () => {
-    expect(make().album.element.querySelector('.mlf-provisional')).not.toBeNull();
+    expect(make({ ...MEMORY, provisional: true }).album.element.querySelector('.mlf-provisional')).not.toBeNull();
     document.body.innerHTML = '';
     expect(make(withPhoto).album.element.querySelector('.mlf-provisional')).toBeNull();
   });
@@ -114,7 +115,7 @@ describe('álbum', () => {
     const { album } = make(withPhoto);
     album.element.querySelector('.mlf-photo__img')!.dispatchEvent(new Event('error'));
     expect(album.element.querySelector('.mlf-empty')).not.toBeNull();
-    expect(album.element.querySelector('button.mlf-photo')).toBeNull();
+    expect(album.element.querySelector<HTMLButtonElement>('.mlf-photo.is-empty')?.disabled).toBe(true);
   });
 
   it('"Guardar mais uma lembrança" grava, atualiza a estante e mostra a mensagem', async () => {
@@ -137,6 +138,52 @@ describe('álbum', () => {
     expect(album.element.querySelector('.mlf-shelf__count')?.textContent).toBe('2 lembranças guardadas');
   });
 
+  it('cada lembrança guardada mostra uma foto diferente do álbum, na ordem', () => {
+    expect(MEMORY.album).toHaveLength(8);
+    expect(new Set(MEMORY.album!.map((p) => p.src)).size).toBe(8);
+    const storage = new ShelfStore(new StorageManager().app('mlf-fotos'));
+    for (let i = 0; i < 8; i++) storage.add();
+    const album = createAlbum({ saved: storage.list(), onSave: () => storage.add() });
+    document.body.append(album.element);
+    const srcs = [...album.element.querySelectorAll<HTMLImageElement>('.mlf-slot__img')].map((img) => img.getAttribute('src') ?? '');
+    expect(srcs).toHaveLength(8);
+    srcs.forEach((src, i) => expect(src).toMatch(new RegExp(MEMORY.album![i]!.src.replace(/[.]/g, '\\.') + '$')));
+  });
+  it('tocar numa foto da estante abre essa foto ampliada', () => {
+    const storage = new ShelfStore(new StorageManager().app('mlf-zoom'));
+    for (let i = 0; i < 3; i++) storage.add();
+    const album = createAlbum({ saved: storage.list(), onSave: () => storage.add() });
+    document.body.append(album.element);
+    const dialog = album.element.querySelector<HTMLDialogElement>('dialog')!;
+    const buttons = album.element.querySelectorAll<HTMLButtonElement>('.mlf-slot__open');
+    expect(buttons).toHaveLength(3);
+    buttons[2]!.click();
+    expect(dialog.hasAttribute('open')).toBe(true);
+    const big = dialog.querySelector<HTMLImageElement>('.mlf-lightbox__img')!;
+    expect(big.getAttribute('src')).toMatch(/lembranca-02\.jpg$/);
+    expect(big.alt).toBe(MEMORY.album![2]!.alt);
+  });
+  it('a foto em destaque é a próxima a ser guardada e muda ao guardar', async () => {
+    const storage = new ShelfStore(new StorageManager().app('mlf-destaque'));
+    const album = createAlbum({ saved: storage.list(), onSave: () => storage.add() });
+    document.body.append(album.element);
+    const main = () => album.element.querySelector<HTMLImageElement>('.mlf-photo__img')!;
+    expect(main().getAttribute('src')).toMatch(/memories\/lugar\.jpg$/);
+    album.element.querySelector<HTMLButtonElement>('.mlf-save')!.click();
+    await vi.waitFor(() => expect(main().getAttribute('src')).toMatch(/lembranca-01\.jpg$/));
+    expect(main().alt).toBe(MEMORY.album![1]!.alt);
+    expect(album.element.querySelector('.mlf-slot__img')?.getAttribute('src')).toMatch(/memories\/lugar\.jpg$/);
+    album.element.querySelector<HTMLButtonElement>('button.mlf-photo')!.click();
+    expect(album.element.querySelector('.mlf-lightbox__img')?.getAttribute('src')).toMatch(/lembranca-01\.jpg$/);
+  });
+
+  it('ao reabrir, o destaque continua de onde parou', () => {
+    const storage = new ShelfStore(new StorageManager().app('mlf-retoma'));
+    for (let i = 0; i < 3; i++) storage.add();
+    const album = createAlbum({ saved: storage.list(), onSave: () => storage.add() });
+    document.body.append(album.element);
+    expect(album.element.querySelector('.mlf-photo__img')?.getAttribute('src')).toMatch(/lembranca-03\.jpg$/);
+  });
   it('reabrir o álbum mostra as lembranças já guardadas', () => {
     const storage = new ShelfStore(new StorageManager().app('mlf'));
     storage.add();

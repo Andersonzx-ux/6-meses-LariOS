@@ -6,7 +6,7 @@
  * - `stamp`: o selinho do envelope (veja `StampName` em envelope.ts).
  * - `signature.closing`: a despedida; `SENDER_NAME` (abaixo) vai logo depois, se existir.
  *
- * Os textos atuais são versões iniciais de referência e não trazem nenhum fato pessoal.
+ * - Trechos entre **asteriscos duplos** aparecem em negrito na carta.
  */
 import type { StampName } from './envelope';
 
@@ -29,7 +29,7 @@ export interface Letter {
 export const SENDER_NAME = '';
 
 /** Enquanto for true, a caixa mostra o selo discreto "Textos provisórios". Passe para false quando os textos forem os definitivos. */
-export const PROVISIONAL = true;
+export const PROVISIONAL = false;
 
 export const CATEGORY_LABEL: Readonly<Record<LetterCategory, string>> = {
   saudade: 'Saudade',
@@ -48,11 +48,16 @@ export const LETTERS: readonly Letter[] = [
     stamp: 'moon',
     category: 'saudade',
     body: [
-      'Meu amor, se você está lendo isso porque bateu saudade, queria muito poder aparecer aí agora e te dar aquele abraço que faz o resto do mundo ficar quietinho por alguns instantes.',
-      'Enquanto não posso, quero que lembre que você está presente em tantos pedacinhos do meu dia. Às vezes em uma música, em uma lembrança, em alguma coisa engraçada que eu queria te contar.',
-      'A saudade só me lembra o quanto é bom ter você na minha vida.',
+      'Oiiii, meu amorrrrr! ❤️',
+      'Se você está lendo isso, é porque a saudade bateu, né? Queria muito poder estar aí agora, te dar um abraço bem apertado, encher você de beijinhos e ficar juntinho sem me preocupar com mais nada.',
+      'Quero que você lembre de uma coisinha: cada presentinho que fiz para você, desde o nosso primeiro mês até o LariOS, foi uma maneira que encontrei de demonstrar o quanto você é especial pra mim.',
+      'Cada música, cada cantinho, cada história e cada detalhe foram pensados com muito carinho, porque amo criar coisas que sejam nossas e que guardem um pouquinho da nossa história.',
+      'Mas sabe o que eu mais quero? Que ainda tenhamos muitos momentos para guardar, muitos sonhos para realizar e muitos motivos para sorrir juntos.',
+      'Então, quando sentir minha falta, volte aqui e lembre que existe alguém que te ama muito, que pensa em você e que queria estar pertinho agora.',
+      'Queria que você pudesse sentir meu abraço através dessas palavras.',
+      'Eu te amo muito, minha menina. E estou contando os dias para te abraçar de novo. ❤️',
     ],
-    signature: { closing: 'Com saudade e carinho,' },
+    signature: { closing: 'Com amor, do seu menino.' },
   },
   {
     id: 'dia-ruim',
@@ -61,11 +66,17 @@ export const LETTERS: readonly Letter[] = [
     stamp: 'cloud',
     category: 'conforto',
     body: [
-      'Ei, meu amor. Respira um pouquinho.',
-      'Você não precisa estar bem o tempo inteiro, nem precisa resolver tudo de uma vez. Existem dias que simplesmente pesam mais, e tudo bem precisar parar um pouquinho.',
-      'Queria poder estar pertinho para cuidar de você, mas, enquanto isso, espero que estas palavras te lembrem de que você merece carinho, paciência e amor em todos os seus dias.',
+      'Oiiii, minha princesaaa! ❤️',
+      'Ei, meu amor, sei que nem todos os dias são fáceis e que às vezes as coisas simplesmente não saem como a gente gostaria.',
+      'Queria muito estar aí agora para te abraçar, fazer um carinho, encher você de beijinhos e tentar arrancar pelo menos um sorrisinho desse rostinho lindo.',
+      'Mas, mesmo não estando pertinho, quero que saiba que pode contar comigo, tá? Se quiser conversar, me manda uma mensagem. Se quiser ouvir minha voz, me liga. Se precisar desabafar, reclamar do mundo, chorar ou simplesmente falar sobre qualquer coisa, eu vou estar aqui para te ouvir.',
+      'Não precisa guardar tudo só pra você e muito menos fingir que está tudo bem comigo. Você não precisa estar feliz o tempo todo, meu amor. Quero estar ao seu lado nos dias bons e também naqueles em que tudo parece dar errado.',
+      'Não esquece o quanto você é incrível e especial pra mim. Um dia ruim não muda nada disso.',
+      'Então respira, vai no seu tempinho e não se cobre tanto. E, se precisar de mim, me chama. Mesmo de longe, vou fazer o possível para te dar todo o carinho do mundo.',
+      'Estou aqui por você, sempre. ❤️',
+      'Eu te amo muito, minha gatinhaaa. ❤️',
     ],
-    signature: { closing: 'Com um abraço bem apertado,' },
+    signature: { closing: 'Com amor, Anderson, seu namorado que te ama demaiss.' },
   },
   {
     id: 'amada',
@@ -74,11 +85,16 @@ export const LETTERS: readonly Letter[] = [
     stamp: 'heart',
     category: 'amor',
     body: [
-      'Se algum dia você esquecer o quanto é especial para mim, volte aqui.',
-      'Eu amo ter você na minha vida, amo as pequenas coisas que fazem você ser quem é e amo a história que estamos construindo.',
-      'Não quero que você precise fazer nada extraordinário para merecer meu amor. Você é importante simplesmente por ser você.',
+      'Quero que você nunca se esqueça de uma coisa: eu te amo muito, muito mesmo! E nunca quero que você tenha dúvidas disso.',
+      'Eu quero fazer de tudo por você, dar sempre o meu máximo e me dedicar todos os dias para cuidar de nós dois e fazer você feliz. Quero te ver sorrindo, realizar seus desejos, apoiar seus sonhos, cuidar de você e demonstrar de todas as formas possíveis o quanto é importante pra mim.',
+      'Não quero que você precise ficar procurando motivos para se sentir amada, porque quero te mostrar isso todos os dias, nas pequenas atitudes, nos detalhes, nas surpresas e até nas coisas mais simples.',
+      'Sei que não sou perfeito e que nem sempre vou acertar em tudo, mas pode ter certeza de que nunca vai me faltar vontade de melhorar, aprender e ser alguém cada vez melhor para você e por nós.',
+      'Quero ser seu namorado, seu melhor amigo, seu companheiro e alguém com quem você sempre possa contar.',
+      'Você merece ser amada, cuidada, valorizada e feliz. E eu quero fazer o meu melhor para te proporcionar tudo isso, hoje e em todos os dias que ainda vamos viver juntos.',
+      'Então, quando bater qualquer dúvida, volta aqui e lembra: eu escolho você, quero você e vou continuar me esforçando para fazer nosso amor cada dia mais bonito.',
+      'Amo você, meu amorrr.',
     ],
-    signature: { closing: 'Com todo o meu amor,' },
+    signature: { closing: 'Eu te amo demais, vidaaaaaa. Nunca se esqueça disso! ❤️' },
   },
   {
     id: 'sorrir',
@@ -87,11 +103,18 @@ export const LETTERS: readonly Letter[] = [
     stamp: 'smile',
     category: 'alegria',
     body: [
-      'Oi, minha menina!',
-      'Esta carta tem uma missão muito importante: conseguir pelo menos um sorrisinho seu.',
-      'Se conseguiu, missão cumprida! Se não conseguiu, vou precisar comparecer pessoalmente para tentar de novo, com direito a abraço, beijinho e provavelmente alguma besteirinha para te fazer rir.',
+      'OIIII, minha meninaaaa ❤️',
+      'Se você abriu essa cartinha, espero que esteja preparada, porque seu palhaço particular chegou! KKKKKKK',
+      'Lembra daquele dia em que perguntei se eu tinha cara de palhaço e ainda pedi pra você apertar meu nariz? KKKKKKKK Pois é, às vezes acho que minha palhaçada não tem limites.',
+      'E quando eu resolvo fingir que sou mudo? KKKKKKK Do nada começo com minhas atuações, minhas brincadeiras sem sentido e minhas histórias que provavelmente só fazem sentido dentro da minha cabeça.',
+      'E não podemos esquecer das figurinhas que mando no WhatsApp! Acho que já devo ter mandado cada imagem sem contexto que você deve até se perguntar de onde eu tiro essas coisas. KKKKKKK',
+      'A verdade é que adoro essas nossas bobeiras. Gosto de poder ser esse menino brincalhão com você, falar besteira, inventar histórias e fazer graça por qualquer coisinha.',
+      'Quero continuar colecionando esses momentos, criando piadas internas e fazendo você rir até da coisa mais sem graça do mundo.',
+      'E se algum dia você estiver tristinha, lembre-se de que existe um palhaço por aí que faria qualquer palhaçada só pra ver você sorrir. ❤️',
+      'Ah, e não esquece de apertar meu nariz quando estivermos juntinhos de novo, viu? KKKKKKK',
+      'Eu te amo, meu amorrr!',
     ],
-    signature: { closing: 'Com muitos beijinhos,' },
+    signature: { closing: 'Assinado: seu palhaço particular, seu ator mudinho e o fornecedor oficial de figurinhas sem contexto. 🤡❤️' },
   },
   {
     id: 'sem-motivo',
@@ -100,12 +123,16 @@ export const LETTERS: readonly Letter[] = [
     stamp: 'sparkle',
     category: 'sem-motivo',
     body: [
-      'Não aconteceu nada de especial hoje.',
-      'Não é aniversário, não é uma data comemorativa e não existe nenhum motivo específico para esta carta.',
-      'É só que, em algum momento do meu dia, pensei em você e senti vontade de deixar registrado mais uma vez o quanto sou feliz por ter você comigo.',
-      'Às vezes, o motivo é simplesmente você.',
+      'Oi, minha menina!',
+      'Acho que nunca vou conseguir explicar completamente o tamanho do amor que sinto por você, mas quero tentar mais uma vez.',
+      'Você me faz tão feliz, meu amor. Até os dias mais comuns ficam melhores quando tenho você comigo. Gosto de conversar com você, de rir das nossas besteiras, de compartilhar minha vida e de saber que tenho alguém tão especial ao meu lado.',
+      'E sabe de uma coisa? Quando penso no meu futuro, você está em todos os meus planos. Não consigo imaginar as coisas que ainda quero conquistar, os lugares que quero conhecer e os momentos que quero viver sem pensar em você comigo. Quero dividir tudo isso com você.',
+      'Também sinto sua falta o tempo todo. Às vezes, basta passar alguns minutinhos longe para eu já querer seu abraço, seu carinho e sua companhia. Queria poder te ter pertinho muito mais vezes.',
+      'Quero continuar escolhendo você, construindo nossa história e descobrindo novas maneiras de te fazer feliz.',
+      'Obrigado por ser minha menina, por fazer meus dias tão mais felizes e por ser alguém com quem eu quero viver tanta coisa.',
+      '**Eu te amo mais do que consigo colocar nessas palavras. E, se depender de mim, ainda vamos ter uma vida inteira de histórias para contar.** ❤️',
     ],
-    signature: { closing: 'Com carinho, sem motivo nenhum,' },
+    signature: { closing: 'Com todo o amor, do seu menino.' },
   },
   {
     id: 'futuro',
@@ -114,11 +141,20 @@ export const LETTERS: readonly Letter[] = [
     stamp: 'star',
     category: 'futuro',
     body: [
-      'Meu amor, ainda existem tantos lugares para conhecer, tantas histórias para viver e tantos momentos que nem imaginamos como serão.',
-      'Não sei exatamente como serão os próximos capítulos, mas sei que tenho muita vontade de continuar construindo essa história com você.',
-      'Que a gente nunca perca a vontade de descobrir coisas novas, de rir juntos e de cuidar um do outro.',
+      'Oi, meu amor! ❤️',
+      'Sabe uma coisa que eu penso muito? No nosso futuro.',
+      'Às vezes fico imaginando como vai ser acordar de manhã e ter você deitadinha ao meu lado, olhar pra você, dar um beijinho e sorrir só por saber que tenho a mulher da minha vida comigo.',
+      'Quero passar minha vida ao seu lado, meu amor. Quero realizar nossos planos, conhecer lugares novos, conquistar nossas coisas, viver nossas aventuras e também aproveitar aqueles dias simples, em que tudo que precisamos é estar juntinhos.',
+      'Quero ver você realizando seus sonhos, estar na primeira fila torcendo por cada conquista sua e fazer o possível para que nunca faltem motivos para você sorrir.',
+      'E sabe? Quando penso em família, também imagino você comigo. Imagino nossa casa, nossas histórias, nossos filhos, nossas bagunças e tudo aquilo que ainda nem conseguimos imaginar. Quero construir uma vida linda com você, cheia de amor, carinho e momentos que vamos guardar para sempre.',
+      'Não sei exatamente como será o nosso futuro, nem tudo que vamos enfrentar pelo caminho, mas sei de uma coisa: é com você que quero descobrir tudo isso.',
+      'Quero continuar sendo seu namorado, seu companheiro, seu melhor amigo e, um dia, olhar pra trás e perceber que realizamos tantos daqueles sonhos que hoje compartilhamos.',
+      'Eu amo essa mulher, meu Deus! KKKKK ❤️',
+      'E se existe algo que tenho certeza, é que não quero apenas viver momentos bonitos com você. Quero construir uma vida inteira de momentos ao seu lado.',
+      '**Que nosso futuro seja tão bonito quanto tudo aquilo que sonho viver com você.**',
+      'Eu te amo, minha futura esposa. ❤️',
     ],
-    signature: { closing: 'Até os próximos capítulos,' },
+    signature: { closing: 'Com todo o amor do seu futuro marido.' },
   },
 ];
 

@@ -72,10 +72,11 @@ describe('dados do álbum', () => {
     expect(CHAPTERS[6]!.message.at(-1)).toBe('Que nossa história continue encontrando novos motivos para ser lembrada.');
   });
 
-  it('não inventa fatos: nenhum capítulo traz descrição, foto ou texto pessoal, e não há momentos', () => {
-    expect(CHAPTERS.every((chapter) => !chapter.description && !chapter.personal && (chapter.photos?.length ?? 0) === 0)).toBe(true);
+  it('o álbum é o definitivo: uma foto por capítulo, na ordem, sem selo de provisório', () => {
+    expect(CHAPTERS.map((chapter) => chapter.photos?.map((photo) => photo.src))).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => [`us/cap-${n}.jpg`]));
+    expect(CHAPTERS.every((chapter) => chapter.photos!.every((photo) => photo.alt.length > 10))).toBe(true);
     expect(MOMENTS).toHaveLength(0);
-    expect(PROVISIONAL).toBe(true);
+    expect(PROVISIONAL).toBe(false);
     expect(CHAPTERS.every((chapter) => chapter.slots.length >= 3)).toBe(true);
   });
 
@@ -276,9 +277,9 @@ describe('uma página do álbum', () => {
     expect(document.querySelector('.us-entry__date')?.textContent).toBe('12 de junho de 2026 (Início do namoro)');
   });
 
-  it('sem descrição, mostra o espaço reservado; com descrição, mostra o texto', () => {
-    build('cap-2');
-    expect(document.querySelector('.us-slots')?.textContent).toContain('Data da comemoração');
+  it('sem descrição nem foto, não mostra lista de espaços reservados; com descrição, mostra o texto', () => {
+    build('cap-2', {}, createAlbum(CHAPTERS.map((chapter) => ({ ...chapter, photos: [] }))));
+    expect(document.querySelector('.us-slots')).toBeNull();
     expect(document.querySelector('.us-photo.is-empty')).not.toBeNull();
     document.body.innerHTML = '';
     const filled = createAlbum([{ ...CHAPTERS[1]!, description: 'Fomos ao parque.', personal: 'Foi um dia lindo.', photos: [{ src: 'us/p.jpg', alt: 'Parque' }] }, ...CHAPTERS.slice(2)]);
@@ -464,7 +465,7 @@ describe('o álbum inteiro', () => {
     }
     expect(titles.has('Um passeio de teste')).toBe(true);
     document.body.innerHTML = '';
-    const bare = createAlbum(CHAPTERS.map((chapter) => ({ ...chapter, message: [] })));
+    const bare = createAlbum(CHAPTERS.map((chapter) => ({ ...chapter, message: [], photos: [] })));
     const second = mount(bare);
     enter(second.root);
     expect(second.root.querySelector('.us-random')).toBeNull();

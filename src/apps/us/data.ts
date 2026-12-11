@@ -18,7 +18,7 @@ import type { DreamIcon } from '../dreams/data';
 export const RELATIONSHIP_START = '2026-06-12';
 
 /** Enquanto for true, o app mostra o selo "Conteúdo provisório" e os espaços reservados. */
-export const PROVISIONAL = true;
+export const PROVISIONAL = false;
 
 export interface Photo {
   /** Caminho dentro de public/ (ex.: 'us/foto.jpg'). */
@@ -94,6 +94,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     kind: 'chapter',
     id: 'cap-1',
+    photos: [{ src: 'us/cap-1.jpg', alt: 'Nós dois juntinhos em uma selfie à noite, ela mostrando a língua.' }],
     chapter: 1,
     title: 'Onde tudo começou',
     monthsAfter: 0,
@@ -109,6 +110,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     kind: 'chapter',
     id: 'cap-2',
+    photos: [{ src: 'us/cap-2.jpg', alt: 'Um beijo no rosto, em uma selfie no espelho com luz vermelha.' }],
     chapter: 2,
     title: 'Nosso primeiro mês',
     monthsAfter: 1,
@@ -123,6 +125,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     kind: 'chapter',
     id: 'cap-3',
+    photos: [{ src: 'us/cap-3.jpg', alt: 'Nós dois de camisa do Flamengo, no Maracanã.' }],
     chapter: 3,
     title: 'Dois meses de nós',
     monthsAfter: 2,
@@ -137,6 +140,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     kind: 'chapter',
     id: 'cap-4',
+    photos: [{ src: 'us/cap-4.jpg', alt: 'Nós dois de cabeça encostada, sorrindo, em uma praça de alimentação.' }],
     chapter: 4,
     title: 'Três meses de nós',
     monthsAfter: 3,
@@ -152,6 +156,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     kind: 'chapter',
     id: 'cap-5',
+    photos: [{ src: 'us/cap-5.jpg', alt: 'Nós dois sorrindo juntinhos, em um restaurante.' }],
     chapter: 5,
     title: 'Quatro meses de nós',
     monthsAfter: 4,
@@ -166,6 +171,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     kind: 'chapter',
     id: 'cap-6',
+    photos: [{ src: 'us/cap-6.jpg', alt: 'Nós dois sentados lado a lado, ele com a camisa do Flamengo.' }],
     chapter: 6,
     title: 'Cinco meses de nós',
     monthsAfter: 5,
@@ -177,6 +183,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     kind: 'chapter',
     id: 'cap-7',
+    photos: [{ src: 'us/cap-7.jpg', alt: 'Nós dois dentro da água de um rio, em um dia de sol.' }],
     chapter: 7,
     title: 'Seis meses de nós',
     monthsAfter: 6,

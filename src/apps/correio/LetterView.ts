@@ -28,6 +28,16 @@ const heartFull = (size: number) => svgToElement(pixelSvg(MOTIFS.heart, size, PA
 const heartEmpty = (size: number) => svgToElement(pixelSvg(HEART_OUTLINE, size, PALETTE, 'cor-pixel'));
 const sparkle = (size: number) => svgToElement(pixelSvg(MOTIFS.sparkle, size, PALETTE, 'cor-pixel'));
 
+/** Um parágrafo da carta. Trechos entre **asteriscos duplos** aparecem em destaque (negrito). */
+export function paragraph(text: string): HTMLElement {
+  const p = el('p');
+  text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+    if (!part) return;
+    p.append(i % 2 === 1 ? el('strong', { text: part }) : document.createTextNode(part));
+  });
+  return p;
+}
+
 /**
  * Uma carta aberta. A abertura tem três passos curtos: o envelope fechado se destaca,
  * abre com alguns brilhos e a carta se desdobra. Com movimento reduzido, tudo aparece de uma vez.
@@ -68,7 +78,7 @@ export function createLetterView(deps: LetterViewDeps): LetterViewHandle {
       heading,
       el('span', { class: 'cor-letter__sparkle', attrs: { 'aria-hidden': 'true' } }, sparkle(14)),
     ),
-    el('div', { class: 'cor-letter__body' }, ...letter.body.map((text) => el('p', { text }))),
+    el('div', { class: 'cor-letter__body' }, ...letter.body.map(paragraph)),
     signature,
   );
   heading.id = 'cor-letter-title';

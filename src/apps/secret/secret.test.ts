@@ -51,13 +51,13 @@ describe('dados dos segredos', () => {
     expect(COPY.subtitle).toBe('Nem tudo está à vista.');
   });
 
-  it('não inventa conteúdo pessoal: os espaços reservados ficam vazios e a surpresa não tem conteúdo', () => {
-    expect(PROVISIONAL).toBe(true);
+  it('o conteúdo é o definitivo: trechos pessoais preenchidos e a surpresa com foto e mensagem', () => {
+    expect(PROVISIONAL).toBe(false);
     expect(SECRETS.filter((secret) => secret.personal).map((secret) => secret.id)).toEqual(['admiro', 'memoria']);
-    expect(SECRETS.every((secret) => !secret.personal?.text)).toBe(true);
+    expect(SECRETS.every((secret) => !secret.personal || (secret.personal.text?.trim().length ?? 0) > 20)).toBe(true);
     const surprise = SECRETS.find((secret) => secret.surprise)!;
-    expect(surprise.body).toEqual([]);
-    expect(surprise.image).toBeUndefined();
+    expect(surprise.image?.src).toBe('memories/album/lembranca-02.jpg');
+    expect(surprise.body).toContain('Você é o meu lugar favorito.');
   });
 
   it('o último segredo é especial e usa o texto combinado', () => {
@@ -249,9 +249,11 @@ describe('uma descoberta', () => {
     expect(document.querySelector('.sec-badge')).toBeNull();
   });
 
-  it('o espaço pessoal fica reservado enquanto o texto estiver vazio e vira citação quando preenchido', () => {
-    build(bySecret('admiro'));
-    expect(document.querySelector('.sec-slot')?.textContent).toContain('escreva aqui uma característica real da Lari');
+  it('sem texto, o espaço pessoal não aparece (o conteúdo já é o definitivo); com texto, vira citação', () => {
+    const admiro = bySecret('admiro');
+    build({ ...admiro, personal: { ...admiro.personal!, text: '' } });
+    expect(document.querySelector('.sec-slot')).toBeNull();
+    expect(document.querySelector('.sec-personal')).toBeNull();
     document.body.innerHTML = '';
     const filled: Secret = { ...bySecret('admiro'), personal: { label: 'E tem uma coisa em especial', hint: '', text: 'Exemplo de texto real.' } };
     build(filled);
@@ -260,10 +262,11 @@ describe('uma descoberta', () => {
   });
 
   it('a surpresa sem conteúdo mostra o espaço reservado; com foto mostra a foto e, se faltar o arquivo, volta ao espaço', () => {
-    build(bySecret('surpresa'));
+    const emptySurprise: Secret = { ...bySecret('surpresa'), image: undefined, body: [] };
+    build(emptySurprise);
     expect(document.querySelector('.sec-slot__title')?.textContent).toBe('Aqui entra a surpresa');
     document.body.innerHTML = '';
-    build({ ...bySecret('surpresa'), image: { src: 'secret/foto.jpg', alt: 'Uma foto nossa' } });
+    build({ ...emptySurprise, image: { src: 'secret/foto.jpg', alt: 'Uma foto nossa' } });
     const img = document.querySelector<HTMLImageElement>('.sec-photo__img')!;
     expect(img.getAttribute('src')).toBe(`${import.meta.env.BASE_URL}secret/foto.jpg`);
     expect(img.getAttribute('alt')).toBe('Uma foto nossa');
@@ -271,7 +274,7 @@ describe('uma descoberta', () => {
     expect(document.querySelector('.sec-photo')).toBeNull();
     expect(document.querySelector('.sec-slot')).not.toBeNull();
     document.body.innerHTML = '';
-    build({ ...bySecret('surpresa'), body: ['Uma mensagem especial.'] });
+    build({ ...emptySurprise, body: ['Uma mensagem especial.'] });
     expect(document.querySelector('.sec-slot')).toBeNull();
     expect(document.querySelector('.sec-lines')?.textContent).toBe('Uma mensagem especial.');
   });
